@@ -302,6 +302,19 @@ html.js .reveal.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
 }
 
 </style>
+<style>
+/* Sidebar toggle button (added): hide/show the lesson sidebar on any screen size. */
+body.ws-on{transition:padding-left .25s ease}
+.ws-toggle{position:fixed;top:64px;left:14px;z-index:1150;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line,#d9d2c3);border-radius:8px;background:var(--paper,#fffdf8);color:var(--ink,#1d1b26);font:600 13px var(--sans,system-ui);cursor:pointer;box-shadow:0 2px 10px rgba(29,27,38,.12);transition:left .25s ease}
+.ws-toggle:hover{border-color:var(--teal,#0f766e)}
+.ws-toggle:focus-visible{outline:2px solid var(--teal,#0f766e);outline-offset:2px}
+@media (min-width:1180px){
+  body.ws-on:not(.ws-collapsed) .ws-toggle{left:278px}
+  body.ws-collapsed .ws-sidebar{transform:translateX(-105%)}
+  body.ws-on.ws-collapsed{padding-left:0}
+}
+@media print{.ws-toggle{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -316,7 +329,7 @@ html.js .reveal.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
           <path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"></path>
         </svg>
       </span>
-      Database Engineering
+      Data Base Management System
     </a>
     <a class="back-home" href="index.html">
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 4 5.5 10l6 6M6 10h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -331,7 +344,7 @@ html.js .reveal.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
 
 <section class="sheet cover">
   <div>
-    <span class="kicker">Database Management Engineering · Week 09</span>
+    <span class="kicker">Data Base Management System · Week 09</span>
     <h1>Who Gets the <span>Lock?</span></h1>
     <p class="sub">A friendly, picture-first guide to both concurrency control lectures: the four concurrency problems, binary and shared/exclusive locks, lock conversion, two-phase locking and its four variations, the lecture exercises worked step by step, and deadlock and starvation — detection, victim choice, and all five prevention schemes. Ends with a 60-question practice set and a full answer key.</p>
     <span class="badge">Locks first. Unlocks later. No exceptions.</span>
@@ -1071,6 +1084,9 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>No-wait</td><td>Never wait: abort immediately if a lock is unavailable.</td><td>24</td></tr>
 <tr><td>Cautious-wait</td><td>Wait only if the holder is not itself blocked.</td><td>25</td></tr></table>
 <p>For the timestamp schemes, smaller timestamp = older transaction. Victims restart later <b>with the same timestamp</b> — that detail is what stops a restarted transaction from becoming eternally "young" and starving.</p>
+<figure class="figure"><svg viewBox="0 0 640 150" role="img" aria-label="Map of the five deadlock prevention schemes"><text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">Five ways to make deadlock impossible</text><rect x="24" y="44" width="108" height="84" rx="12" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="78" y="84" text-anchor="middle" font-size="19" font-weight="700" fill="#2459a8">1&#8594;2&#8594;3</text><text x="78" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1b26">Ordering</text><rect x="146" y="44" width="108" height="84" rx="12" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><g stroke="#b5770c" stroke-width="2" fill="none"><path d="M189 60 h22 M189 88 h22"/><path d="M192 62 L208 86 M208 62 L192 86"/></g><text x="200" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1b26">Wait-die</text><rect x="268" y="44" width="108" height="84" rx="12" fill="#fde8e5" stroke="#b8322a" stroke-width="2"/><g><rect x="306" y="76" width="12" height="5" rx="2" fill="#7a4a21" transform="rotate(-30 312 78)"/><path d="M318 72 L338 60 L324 78 Z" fill="#cfd6e4" stroke="#b8322a" stroke-width="1.4"/></g><text x="322" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1b26">Wound-wait</text><rect x="390" y="44" width="108" height="84" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><circle cx="444" cy="74" r="13" fill="#fff" stroke="#6d28d9" stroke-width="3"/><path d="M435 83 L453 65" stroke="#6d28d9" stroke-width="3"/><text x="444" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1b26">No-wait</text><rect x="512" y="44" width="108" height="84" rx="12" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><rect x="558" y="58" width="16" height="32" rx="4" fill="#2b2b33"/><circle cx="566" cy="65" r="4" fill="#e74c3c"/><circle cx="566" cy="74" r="4" fill="#f1c40f"/><circle cx="566" cy="83" r="4" fill="#2ecc71"/><text x="566" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1b26">Cautious-wait</text></svg>
+<figcaption>The five prevention schemes at a glance — one memorable picture for each, in Lessons 21–25.</figcaption></figure>
+
 
 <h3>One conflict, five different fates</h3>
 <p>Take a single concrete conflict and run it through every scheme. Transaction <code>T1</code> with <code>TS(T1)=2</code> holds an exclusive lock on item <code>Q</code> and is actively running (not blocked). Transaction <code>T2</code> with <code>TS(T2)=6</code> now requests <code>X(Q)</code>. Nothing else is happening. The table shows how each prevention scheme resolves exactly this one request — notice that the schemes disagree about <i>who pays</i>, even though all of them keep deadlock impossible.</p>
@@ -1099,6 +1115,9 @@ write_item(Y); unlock(Y);</pre></div>
 <li>After acquiring a higher-numbered item, a transaction may never request a lower-numbered one.</li>
 </ol>
 <h3>The A/B example</h3>
+<figure class="figure"><svg viewBox="0 0 640 225" role="img" aria-label="Data item ordering: numbered doors locked in the same order"><rect x="70" y="38" width="110" height="118" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2.5"/><text x="125" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#2459a8">1</text><text x="125" y="122" text-anchor="middle" font-size="12" fill="#1d1b26">lock first</text><circle cx="162" cy="100" r="5" fill="#2459a8"/><rect x="250" y="38" width="110" height="118" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2.5"/><text x="305" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#1f7a4d">2</text><text x="305" y="122" text-anchor="middle" font-size="12" fill="#1d1b26">lock second</text><circle cx="342" cy="100" r="5" fill="#1f7a4d"/><rect x="430" y="38" width="110" height="118" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2.5"/><text x="485" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#b5770c">3</text><text x="485" y="122" text-anchor="middle" font-size="12" fill="#1d1b26">lock third</text><circle cx="522" cy="100" r="5" fill="#b5770c"/><path d="M186 96 L244 96" stroke="#1d1b26" stroke-width="2" fill="none"/><path d="M244 96 L235 100 L235 92 Z" fill="#1d1b26"/><path d="M366 96 L424 96" stroke="#1d1b26" stroke-width="2" fill="none"/><path d="M424 96 L415 100 L415 92 Z" fill="#1d1b26"/><g stroke="#1d1b26" stroke-width="1.4" stroke-linecap="round" fill="none"><circle cx="120" cy="178" r="5.58" fill="#fff"/><path d="M120 183.58 V197.84"/><path d="M120 197.84 L114.42 209.0 M120 197.84 L125.58 209.0"/><path d="M120 187.92 L113.18 195.36"/><path d="M120 187.92 L126.82 195.36"/></g><g stroke="#1d1b26" stroke-width="1.4" stroke-linecap="round" fill="none"><circle cx="200" cy="178" r="5.58" fill="#fff"/><path d="M200 183.58 V197.84"/><path d="M200 197.84 L194.42 209.0 M200 197.84 L205.58 209.0"/><path d="M200 187.92 L193.18 195.36"/><path d="M200 187.92 L206.82 195.36"/></g><text x="160" y="168" text-anchor="middle" font-size="13" fill="#1d1b26">every transaction queues in the same order</text><path d="M520 196 L130 196" stroke="#b8322a" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="M130 196 L139 192 L139 200 Z" fill="#b8322a"/><text x="320" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#b8322a">3 &#8594; 1 backwards: NEVER</text><path d="M312 200 l16 12 M328 200 l-16 12" stroke="#b8322a" stroke-width="3" stroke-linecap="round"/></svg>
+<figcaption>Data-item ordering: everyone locks 1 &#8594; 2 &#8594; 3, never backwards — so a waiting cycle can never form.</figcaption></figure>
+
 <p>Items: A has order 1, B has order 2. <b>Without ordering:</b> T1 locks A and requests B; T2 locks B and requests A. Each holds one and waits for the other — deadlock. <b>With ordering:</b> both transactions must lock A before B. T2 cannot touch B first, so it simply waits for A while T1 takes A then B, finishes, and releases both. No cycle can ever form.</p>
 <figure class="figure"><svg viewBox="0 0 640 150" role="img" aria-label="Data item ordering">
 <rect x="60" y="45" width="120" height="60" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="120" y="72" text-anchor="middle" font-weight="700">A · order 1</text><text x="120" y="92" text-anchor="middle" font-size="12">lock first</text>
@@ -1133,6 +1152,9 @@ write_item(Y); unlock(Y);</pre></div>
 <p class="lead">Wait-die lets age decide who waits — and kills the young requester instead of letting it wait.</p>
 <div class="formula">Ti requests an item held by Tj:<br>TS(Ti) &lt; TS(Tj) → Ti <b>waits</b> &nbsp;·&nbsp; TS(Ti) &gt; TS(Tj) → Ti <b>dies</b><small>Older = smaller timestamp. The victim restarts later with the same timestamp.</small></div>
 <p>Intuition: an older transaction has more work invested, so it is allowed to wait. A younger one has little to lose, so it aborts and retries. Because the victim keeps its original timestamp, it grows relatively older on every retry — which is how wait-die avoids starvation.</p>
+<figure class="figure"><svg viewBox="0 0 640 225" role="img" aria-label="Wait-die: the old transaction waits, the young one dies"><path d="M320 12 V196" stroke="#c9c4b4" stroke-width="2" stroke-dasharray="6 5"/><g stroke="#1d1b26" stroke-width="2.8" stroke-linecap="round" fill="none"><circle cx="120" cy="78" r="11.25" fill="#fff"/><path d="M110.0 80.5 Q120 99.25 130.0 80.5 Q120 88.0 110.0 80.5 Z" fill="#9a97a8" stroke="none"/><path d="M120 89.25 V118.0"/><path d="M120 118.0 L108.75 140.5 M120 118.0 L131.25 140.5"/><path d="M120 98.0 L106.25 113.0"/><path d="M120 98.0 L133.75 113.0"/></g><text x="120" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">OLD Ti</text><text x="120" y="160" text-anchor="middle" font-size="12" fill="#1d1b26">small timestamp</text><g stroke="#b5770c" stroke-width="2" fill="#fff1d1"><path d="M196 74 h34 M196 122 h34"/><path d="M200 76 L226 120 M226 76 L200 120" fill="none"/><path d="M204 84 L222 84 L213 96 Z" fill="#b5770c" stroke="none"/><path d="M206 114 L220 114 L213 102 Z" fill="#b5770c" stroke="none"/></g><text x="213" y="142" text-anchor="middle" font-size="12" fill="#1d1b26">waits patiently</text><text x="160" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#1f7a4d">OLD asks &#8594; WAITS &#10003;</text><g stroke="#1d1b26" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="440" cy="96" r="7.2" fill="#fff"/><path d="M436.8 93.6 l2.4000000000000004 2.4000000000000004 M439.2 93.6 l-2.4000000000000004 2.4000000000000004" stroke="#b8322a"/><path d="M441.6 93.6 l2.4000000000000004 2.4000000000000004 M444.0 93.6 l-2.4000000000000004 2.4000000000000004" stroke="#b8322a"/><path d="M440 103.2 V121.6"/><path d="M440 121.6 L432.8 136.0 M440 121.6 L447.2 136.0"/><path d="M440 108.8 L431.2 118.4"/><path d="M440 108.8 L448.8 118.4"/></g><text x="440" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">YOUNG Ti</text><path d="M516 150 v-44 a22 22 0 0 1 44 0 v44 Z" fill="#e8e6ef" stroke="#7a768a" stroke-width="2"/><text x="538" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#7a768a">RIP</text><text x="538" y="142" text-anchor="middle" font-size="11" fill="#7a768a">restart later</text><text x="480" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#b8322a">YOUNG asks &#8594; DIES &#10007;</text><text x="480" y="160" text-anchor="middle" font-size="12" fill="#1d1b26">big timestamp</text></svg>
+<figcaption>Wait-die: the old wait, the young die — and the victim restarts later with the same timestamp.</figcaption></figure>
+
 <h3>Lecture schedule walkthrough</h3>
 <p><code>S: R1(X), W2(Y), W3(Z), W2(X), R1(Z), W2(Y)</code> with <code>TS(T1)=1, TS(T2)=2, TS(T3)=3</code>. Locks so far: S1(X), X2(Y), X3(Z).</p>
 <ul>
@@ -1164,6 +1186,9 @@ write_item(Y); unlock(Y);</pre></div>
 </section><section class="sheet chapter" id="l23"><span class="kicker">Lesson 23</span><h2>Prevention 3: wound-wait</h2><p class="src">Week 9 Part II · slide 27</p>
 <p class="lead">Wound-wait flips the philosophy: the older transaction never waits — it takes what it needs by force.</p>
 <div class="formula">Ti requests an item held by Tj:<br>TS(Ti) &lt; TS(Tj) → Ti <b>wounds</b> Tj (Tj aborts) &nbsp;·&nbsp; TS(Ti) &gt; TS(Tj) → Ti <b>waits</b><small>The wounded transaction restarts later with the same timestamp.</small></div>
+<figure class="figure"><svg viewBox="0 0 640 235" role="img" aria-label="Wound-wait: the older transaction wounds the younger holder and takes the lock"><g stroke="#1d1b26" stroke-width="3.0" stroke-linecap="round" fill="none"><circle cx="120" cy="74" r="12.15" fill="#fff"/><path d="M109.2 76.7 Q120 96.95 130.8 76.7 Q120 84.8 109.2 76.7 Z" fill="#9a97a8" stroke="none"/><path d="M120 86.15 V117.2"/><path d="M120 117.2 L107.85 141.5 M120 117.2 L132.15 141.5"/><path d="M120 95.6 L105.15 111.80000000000001"/><path d="M120 95.6 L155.1 79.4"/></g><text x="120" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">OLD Ti</text><text x="120" y="156" text-anchor="middle" font-size="12" fill="#1d1b26">small timestamp</text><g><rect x="150" y="72" width="16" height="7" rx="3" fill="#7a4a21" transform="rotate(-18 158 75)"/><path d="M165 66 L206 54 L168 76 Z" fill="#cfd6e4" stroke="#5b6478" stroke-width="1.6"/></g><g stroke="#1d1b26" stroke-width="2.0" stroke-linecap="round" fill="none"><circle cx="300" cy="92" r="8.1" fill="#fff"/><path d="M300 100.1 V120.8"/><path d="M300 120.8 L291.9 137.0 M300 120.8 L308.1 137.0"/><path d="M300 106.4 L290.1 117.2"/><path d="M300 106.4 L309.9 117.2"/></g><text x="300" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b26">YOUNG Tj holds lock</text><g><path d="M291.45 128 v-7.6 a8.549999999999999 8.549999999999999 0 0 1 17.099999999999998 0 v7.6" fill="none" stroke="#b5770c" stroke-width="2.28"/><rect x="287.65" y="128" width="24.7" height="19.0" rx="3.8" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><circle cx="300" cy="137.5" r="2.8499999999999996" fill="#b5770c"/></g><path d="M330 78 l6 -12 4 11 12 -5 -6 11 12 3 -12 4 6 11 -12 -4 -3 12 -6 -11 -12 4 6 -11 -12 -3 12 -4 -5 -11 11 5 Z" fill="#ffd94d" stroke="#b5770c" stroke-width="1.6"/><text x="337" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#b8322a">!</text><path d="M300 152 L300 176" stroke="#b8322a" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="M300 176 L296 167 L304 167 Z" fill="#b8322a"/><text x="300" y="194" text-anchor="middle" font-size="13" font-weight="700" fill="#b8322a">wounded &#8594; aborts, lock freed</text><text x="300" y="168" text-anchor="middle" font-size="12" fill="#1d1b26"></text><path d="M440 12 V210" stroke="#c9c4b4" stroke-width="2" stroke-dasharray="6 5"/><g stroke="#1d1b26" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="500" cy="92" r="7.2" fill="#fff"/><path d="M500 99.2 V117.6"/><path d="M500 117.6 L492.8 132.0 M500 117.6 L507.2 132.0"/><path d="M500 104.8 L491.2 114.4"/><path d="M500 104.8 L508.8 114.4"/></g><text x="500" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b26">YOUNG asks OLD</text><g stroke="#1d1b26" stroke-width="2.4" stroke-linecap="round" fill="none"><circle cx="580" cy="78" r="9.9" fill="#fff"/><path d="M571.2 80.2 Q580 96.7 588.8 80.2 Q580 86.8 571.2 80.2 Z" fill="#9a97a8" stroke="none"/><path d="M580 87.9 V113.2"/><path d="M580 113.2 L570.1 133.0 M580 113.2 L589.9 133.0"/><path d="M580 95.6 L567.9 108.80000000000001"/><path d="M580 95.6 L592.1 108.80000000000001"/></g><g><path d="M572.8 122 v-6.4 a7.2 7.2 0 0 1 14.4 0 v6.4" fill="none" stroke="#b5770c" stroke-width="1.92"/><rect x="569.6" y="122" width="20.8" height="16.0" rx="3.2" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><circle cx="580" cy="130.0" r="2.4000000000000004" fill="#b5770c"/></g><text x="540" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a4d">YOUNG &#8594; WAITS</text><text x="540" y="196" text-anchor="middle" font-size="12" fill="#1d1b26">its turn will come</text><text x="210" y="220" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">OLD wounds, YOUNG waits</text></svg>
+<figcaption>Wound-wait: the old wound the young holder and take the lock; the young simply wait their turn.</figcaption></figure>
+
 <h3>Same schedule, opposite outcomes</h3>
 <p>Same <code>S</code> and timestamps as Lesson 22 (T1=1, T2=2, T3=3; S1(X), X2(Y), X3(Z) held).</p>
 <ul>
@@ -1196,6 +1221,9 @@ write_item(Y); unlock(Y);</pre></div>
 </section><section class="sheet chapter" id="l24"><span class="kicker">Lesson 24</span><h2>Prevention 4: no-wait — abort first, ask nothing</h2><p class="src">Week 9 Part II · slide 28</p>
 <p class="lead">The bluntest scheme: if you cannot have the lock right now, you do not get to wait at all.</p>
 <p>Under <b>no-wait</b>, a transaction that cannot obtain a lock is <b>immediately aborted</b> and restarted after a delay — without checking whether a deadlock would actually have occurred. No waiting means no circular waiting, so deadlock is impossible. The cost is written on the slide: transactions abort and restart <b>needlessly</b>, including many that would simply have waited a moment and proceeded.</p>
+<figure class="figure"><svg viewBox="0 0 640 225" role="img" aria-label="No-wait: a transaction that cannot get the lock aborts at once"><rect x="70" y="40" width="120" height="140" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/><g><path d="M118.75 96 v-10.0 a11.25 11.25 0 0 1 22.5 0 v10.0" fill="none" stroke="#6d28d9" stroke-width="3.0"/><rect x="113.75" y="96" width="32.5" height="25.0" rx="5.0" fill="#fff" stroke="#6d28d9" stroke-width="2"/><circle cx="130" cy="108.5" r="3.75" fill="#6d28d9"/></g><text x="130" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#6d28d9">lock busy</text><circle cx="268" cy="78" r="34" fill="#fff" stroke="#b8322a" stroke-width="4"/><path d="M244 102 L292 54" stroke="#b8322a" stroke-width="4"/><text x="268" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#b8322a">WAIT</text><text x="268" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#b8322a">no waiting allowed</text><g stroke="#1d1b26" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="420" cy="86" r="9.0" fill="#fff"/><path d="M420 95.0 V118.0"/><path d="M420 118.0 L411.0 136.0 M420 118.0 L429.0 136.0"/><path d="M420 102.0 L409.0 114.0"/><path d="M420 102.0 L431.0 114.0"/></g><text x="420" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">Ti</text><path d="M452 120 L540 120" stroke="#b8322a" stroke-width="2" fill="none"/><path d="M540 120 L531 124 L531 116 Z" fill="#b8322a"/><text x="500" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b8322a">abort at once!</text><text x="500" y="146" text-anchor="middle" font-size="12" fill="#1d1b26">restart later</text><rect x="360" y="176" width="48" height="30" rx="7" fill="none" stroke="#9a97a8" stroke-width="2" stroke-dasharray="5 4"/><rect x="422" y="176" width="48" height="30" rx="7" fill="none" stroke="#9a97a8" stroke-width="2" stroke-dasharray="5 4"/><rect x="484" y="176" width="48" height="30" rx="7" fill="none" stroke="#9a97a8" stroke-width="2" stroke-dasharray="5 4"/><text x="452" y="222" text-anchor="middle" font-size="13" fill="#1d1b26">the waiting queue is always empty</text><text x="130" y="204" text-anchor="middle" font-size="12" fill="#1d1b26"></text></svg>
+<figcaption>No-wait: lock busy? Abort immediately. Nobody ever waits, so deadlock is impossible — at the price of needless restarts.</figcaption></figure>
+
 <h3>Lecture schedule walkthrough</h3>
 <p>Same <code>S</code> and locks S1(X), X2(Y), X3(Z).</p>
 <ul>
@@ -1230,6 +1258,9 @@ write_item(Y); unlock(Y);</pre></div>
 </section><section class="sheet chapter" id="l25"><span class="kicker">Lesson 25</span><h2>Prevention 5: cautious-wait</h2><p class="src">Week 9 Part II · slide 29</p>
 <p class="lead">Cautious-wait is no-wait with one refinement: you may wait — but never for someone who is already waiting.</p>
 <div class="formula">Ti requests an item held by Tj:<br>Tj is blocked (waiting) → Ti <b>aborts</b> &nbsp;·&nbsp; Tj is not blocked → Ti <b>waits</b><small>Waiting chains can never grow into a cycle, because nobody waits on a waiter.</small></div>
+<figure class="figure"><svg viewBox="0 0 640 235" role="img" aria-label="Cautious-wait: check whether the lock holder is running or already waiting"><path d="M320 12 V200" stroke="#c9c4b4" stroke-width="2" stroke-dasharray="6 5"/><text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1b26">Ti checks the holder first</text><g stroke="#1d1b26" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="110" cy="84" r="9.0" fill="#fff"/><path d="M110 93.0 V116.0"/><path d="M110 116.0 L101.0 134.0 M110 116.0 L119.0 134.0"/><path d="M110 100.0 L99.0 112.0"/><path d="M110 100.0 L121.0 112.0"/></g><text x="110" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b26">holder Tj</text><path d="M64 96 h-22 M68 112 h-26 M64 128 h-22" stroke="#1f7a4d" stroke-width="2.5" stroke-linecap="round"/><text x="110" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#1f7a4d">RUNNING</text><rect x="196" y="58" width="34" height="86" rx="9" fill="#2b2b33"/><circle cx="213" cy="76" r="9" fill="#5a3a3a"/><circle cx="213" cy="101" r="9" fill="#5a543a"/><circle cx="213" cy="126" r="9" fill="#2ecc71"/><text x="160" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#1f7a4d">holder running &#8594; WAIT &#10003;</text><g stroke="#1d1b26" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="430" cy="84" r="9.0" fill="#fff"/><path d="M430 93.0 V116.0"/><path d="M430 116.0 L421.0 134.0 M430 116.0 L439.0 134.0"/><path d="M430 100.0 L419.0 112.0"/><path d="M430 100.0 L441.0 112.0"/></g><text x="430" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b26">holder Tj</text><g stroke="#1d1b26" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="496" cy="92" r="7.2" fill="#fff"/><path d="M496 99.2 V117.6"/><path d="M496 117.6 L488.8 132.0 M496 117.6 L503.2 132.0"/><path d="M496 104.8 L487.2 114.4"/><path d="M496 104.8 L504.8 114.4"/></g><text x="463" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#b8322a">WAITING in a queue</text><rect x="540" y="58" width="34" height="86" rx="9" fill="#2b2b33"/><circle cx="557" cy="76" r="9" fill="#e74c3c"/><circle cx="557" cy="101" r="9" fill="#5a543a"/><circle cx="557" cy="126" r="9" fill="#3a5a44"/><text x="480" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#b8322a">holder waiting &#8594; ABORT &#10007;</text><text x="320" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b26">Never wait for a waiter.</text></svg>
+<figcaption>Cautious-wait: look before you wait — wait only for a running holder, never for a waiter.</figcaption></figure>
+
 <h3>Lecture schedule walkthrough</h3>
 <p><code>S: R1(X), W2(Y), W3(Z), W2(X), R1(Z), W3(Y)</code>; locks S1(X), X2(Y), X3(Z).</p>
 <ul>
@@ -1745,6 +1776,53 @@ write_item(Y); unlock(Y);</pre></div>
   }
 })();
 
+</script>
+<script>
+/* Sidebar toggle: one button that hides/shows the lesson sidebar.
+   Desktop (>=1180px): toggles body.ws-collapsed, which un-pins the sidebar
+   and lets the content use the full width.
+   Mobile (<1180px): toggles the sidebar's .open class, same as the burger. */
+(function () {
+  "use strict";
+  function setup() {
+    var side = document.querySelector(".ws-sidebar");
+    if (!side || document.querySelector(".ws-toggle")) return !!side;
+    var mq = window.matchMedia("(min-width:1180px)");
+    var btn = document.createElement("button");
+    btn.className = "ws-toggle no-print";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Toggle lessons sidebar");
+    function isOpen() {
+      return mq.matches
+        ? !document.body.classList.contains("ws-collapsed")
+        : side.classList.contains("open");
+    }
+    function sync() {
+      var open = isOpen();
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "\u2715 Hide sidebar" : "\u2630 Show sidebar";
+    }
+    btn.addEventListener("click", function () {
+      if (mq.matches) document.body.classList.toggle("ws-collapsed");
+      else side.classList.toggle("open");
+      sync();
+    });
+    document.body.appendChild(btn);
+    var obs = new MutationObserver(sync);
+    obs.observe(side, { attributes: true, attributeFilter: ["class"] });
+    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    sync();
+    return true;
+  }
+  function boot() {
+    if (setup()) return;
+    var mo = new MutationObserver(function () { if (setup()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
 </script>
 </body>
 </html>
