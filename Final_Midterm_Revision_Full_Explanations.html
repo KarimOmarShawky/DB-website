@@ -27,7 +27,7 @@ html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;background:#e9e4d8;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.62}
 .doc{max-width:900px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.12)}
 .sheet{padding:56px 64px;position:relative}
-.chapter{border-top:1px dashed var(--line)}
+.chapter{border-top:1px dashed var(--line);content-visibility:auto;contain-intrinsic-size:auto 800px}
 h1,h2,h3,h4{font-family:var(--serif);line-height:1.15;margin:0 0 .4em}
 h2{font-size:34px;font-weight:800;letter-spacing:-.01em}
 h3{font-size:22px;font-weight:700;margin-top:1.6em;color:var(--blue)}
@@ -169,7 +169,7 @@ html.js .reveal.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
   body{background:#fff;font-size:12.5px}
   .doc{box-shadow:none;max-width:none}
   .sheet{padding:0 2mm}
-  .chapter{border-top:none;break-before:page}
+  .chapter{border-top:none;break-before:page;content-visibility:visible}
   .cover{min-height:265mm;padding-top:10mm}
   *,*::before,*::after{animation:none!important;transition:none!important}
   html.js .reveal{opacity:1!important;transform:none!important}

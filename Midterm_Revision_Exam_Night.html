@@ -66,7 +66,7 @@ sub,sup{font-size:.72em;line-height:0}
 /* ---------- layout, cover and contents: same components as the other guides */
 main.doc{width:min(1120px,calc(100% - 48px));max-width:none;margin:28px auto 72px}
 .sheet{position:relative;margin:0 0 18px;padding:clamp(26px,5vw,54px);border:1px solid #e1e8e4;border-radius:20px;background:#fff;box-shadow:0 8px 26px rgb(34 58 48 / 6%)}
-.chapter{border-top:0}
+.chapter{border-top:0;content-visibility:auto;contain-intrinsic-size:auto 800px}
 .doc .chapter{scroll-margin-top:0}
 .kicker{display:inline-block;margin-bottom:12px;padding:5px 11px;border:1px solid #d8e4dd;border-radius:999px;background:#edf3ee;color:#496d59;font-size:.69rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
 .cover{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(260px,.92fr);align-items:center;gap:clamp(24px,4vw,46px);overflow:hidden;padding:clamp(30px,6vw,68px);border-color:#284453;background:radial-gradient(ellipse at 88% 18%,rgb(94 139 130 / 40%),transparent 36%),linear-gradient(120deg,#1d3441 0%,#294b57 100%);color:#f4f7f4}
@@ -238,6 +238,7 @@ footer{margin:22px 4px 0;color:var(--soft);font-size:.8rem;text-align:center}
 }
 @page{size:A4;margin:13mm 12mm 14mm}
 @media print{
+   .chapter{content-visibility:visible}
   .study-nav,.no-print,.backtop{display:none!important}
   body{background:#fff;font-size:10.5pt;line-height:1.5}
   main.doc{width:100%;margin:0}
