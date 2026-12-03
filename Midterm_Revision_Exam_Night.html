@@ -381,6 +381,43 @@ button.opt .ot{min-width:0;overflow-wrap:anywhere}
   #mock-exam .xexp[hidden]{display:none}
   .xresult{display:none}
 }
+
+/* ===== Website shell (redesign/website-feel) ===== */
+.ws-progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--teal,#0f766e);z-index:1200;transition:width .12s linear}
+.ws-burger{position:fixed;top:64px;left:14px;z-index:1100;display:none;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line,#d9d2c3);border-radius:8px;background:var(--paper,#fffdf8);color:var(--ink,#1d1b26);font:600 13px var(--sans,system-ui);cursor:pointer;box-shadow:0 2px 10px rgba(29,27,38,.12)}
+.ws-sidebar{position:fixed;top:0;left:0;width:264px;height:100vh;overflow-y:auto;background:var(--paper,#fffdf8);border-right:1px solid var(--line,#d9d2c3);padding:76px 14px 24px;z-index:1000;transform:translateX(-105%);transition:transform .25s ease}
+.ws-sidebar.open{transform:none;box-shadow:6px 0 24px rgba(29,27,38,.14)}
+.ws-sidebar h4{font:700 11px var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#7a768a);margin:0 4px 8px}
+.ws-search{width:100%;box-sizing:border-box;padding:9px 10px;margin:0 0 12px;border:1px solid var(--line,#d9d2c3);border-radius:8px;background:#fff;font:500 13.5px var(--sans,system-ui);color:var(--ink,#1d1b26)}
+.ws-search:focus{outline:2px solid var(--teal,#0f766e);outline-offset:1px}
+.ws-list{list-style:none;margin:0;padding:0}
+.ws-list li{margin:1px 0}
+.ws-list a{display:block;padding:6px 9px;border-radius:7px;color:var(--ink-2,var(--ink2,#4a4658));text-decoration:none;font:500 13px/1.35 var(--sans,system-ui)}
+.ws-list a:hover{background:var(--panel,#f6f2e9)}
+.ws-list a.active{background:#d7f0ec;color:#0b4f49;font-weight:700}
+.ws-list a .ws-n{display:inline-block;min-width:20px;color:var(--muted,#7a768a);font-weight:700;font-size:11px}
+.ws-list a.active .ws-n{color:#0b4f49}
+.ws-empty{padding:8px 9px;color:var(--muted,#7a768a);font:500 13px var(--sans,system-ui);display:none}
+.ws-navbtns{display:flex;justify-content:space-between;gap:12px;margin:26px 0 4px}
+.ws-navbtns a{flex:1;max-width:48%;padding:11px 14px;border:1px solid var(--line,#d9d2c3);border-radius:10px;background:var(--panel,#f6f2e9);color:var(--ink,#1d1b26);text-decoration:none;font:600 13.5px var(--sans,system-ui)}
+.ws-navbtns a:hover{border-color:var(--teal,#0f766e)}
+.ws-navbtns a.ws-next{text-align:right}
+.ws-navbtns .ws-dir{display:block;font:700 10.5px var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#7a768a);margin-bottom:3px}
+.ws-top{position:fixed;right:16px;bottom:16px;z-index:1100;width:42px;height:42px;border-radius:50%;border:1px solid var(--line,#d9d2c3);background:var(--paper,#fffdf8);color:var(--ink,#1d1b26);font-size:17px;cursor:pointer;box-shadow:0 3px 12px rgba(29,27,38,.16);opacity:0;pointer-events:none;transition:opacity .2s}
+.ws-top.show{opacity:1;pointer-events:auto}
+@media (min-width:1180px){
+  .ws-sidebar{transform:none}
+  body.ws-on{padding-left:264px}
+  .ws-burger{display:none!important}
+}
+@media (max-width:1179px){
+  .ws-burger{display:inline-flex}
+}
+@media print{
+  .ws-progress,.ws-sidebar,.ws-burger,.ws-top,.ws-navbtns{display:none!important}
+  body.ws-on{padding-left:0!important}
+}
+
 </style>
 <link rel="stylesheet" href="study-site.css">
 </head>
@@ -4025,6 +4062,194 @@ Where dno='3'</pre></div>
     window.addEventListener('beforeunload',persist);
   }
 })();
+</script>
+<script>
+/* Website shell: sidebar, progress, search, prev/next, back-to-top.
+   Written fresh for the redesign/website-feel branch. */
+(function () {
+  "use strict";
+
+  function slugify(text, i) {
+    var s = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return "ws-" + (s || "section") + "-" + i;
+  }
+
+  function init() {
+    var chapters = Array.prototype.slice.call(
+      document.querySelectorAll("section.sheet.chapter")
+    );
+    var items = []; // {id, label, el}
+
+    if (chapters.length) {
+      chapters.forEach(function (sec, i) {
+        var h = sec.querySelector("h2");
+        var label = h ? h.textContent.trim() : "Section " + (i + 1);
+        if (!sec.id) sec.id = slugify(label, i);
+        items.push({ id: sec.id, label: label, el: sec });
+      });
+    } else {
+      // Dashboard (index.html): list the guide cards.
+      var cards = document.querySelectorAll(".guide-grid a, .card a, a.card");
+      Array.prototype.forEach.call(cards, function (a, i) {
+        var label = (a.querySelector("h3,h2") || a).textContent.trim().replace(/\s+/g, " ");
+        items.push({ id: null, label: label, el: a, href: a.getAttribute("href") });
+      });
+    }
+    if (!items.length) return;
+
+    document.body.classList.add("ws-on");
+
+    // --- progress bar ---
+    var bar = document.createElement("div");
+    bar.className = "ws-progress no-print";
+    document.body.appendChild(bar);
+    function onScroll() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      bar.style.width = pct + "%";
+      topBtn.classList.toggle("show", window.scrollY > 600);
+    }
+
+    // --- sidebar ---
+    var side = document.createElement("aside");
+    side.className = "ws-sidebar no-print";
+    side.setAttribute("aria-label", "Lesson navigation");
+    var title = document.createElement("h4");
+    title.textContent = chapters.length ? "Lessons" : "Guides";
+    side.appendChild(title);
+
+    var search = document.createElement("input");
+    search.className = "ws-search";
+    search.type = "search";
+    search.placeholder = chapters.length ? "Search lessons…" : "Search guides…";
+    search.setAttribute("aria-label", "Search");
+    side.appendChild(search);
+
+    var list = document.createElement("ol");
+    list.className = "ws-list";
+    var links = [];
+    items.forEach(function (it, i) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = it.href || "#" + it.id;
+      var n = document.createElement("span");
+      n.className = "ws-n";
+      n.textContent = String(i + 1).padStart(2, "0");
+      a.appendChild(n);
+      a.appendChild(document.createTextNode(it.label));
+      a.addEventListener("click", function () {
+        side.classList.remove("open");
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      links.push({ a: a, li: li, label: it.label.toLowerCase(), el: it.el });
+    });
+    side.appendChild(list);
+
+    var empty = document.createElement("div");
+    empty.className = "ws-empty";
+    empty.textContent = "No match.";
+    side.appendChild(empty);
+    document.body.appendChild(side);
+
+    // --- search filter + jump ---
+    search.addEventListener("input", function () {
+      var q = search.value.trim().toLowerCase();
+      var visible = 0;
+      links.forEach(function (L) {
+        var hit = !q || L.label.indexOf(q) !== -1;
+        L.li.style.display = hit ? "" : "none";
+        if (hit) visible++;
+      });
+      empty.style.display = visible ? "none" : "block";
+    });
+    search.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter") return;
+      var q = search.value.trim().toLowerCase();
+      if (!q) return;
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].label.indexOf(q) !== -1) {
+          links[i].el.scrollIntoView({ behavior: "smooth", block: "start" });
+          side.classList.remove("open");
+          break;
+        }
+      }
+    });
+
+    // --- burger (mobile) ---
+    var burger = document.createElement("button");
+    burger.className = "ws-burger no-print";
+    burger.type = "button";
+    burger.textContent = "☰ Lessons";
+    burger.addEventListener("click", function () {
+      side.classList.toggle("open");
+    });
+    document.body.appendChild(burger);
+
+    // --- back to top ---
+    var topBtn = document.createElement("button");
+    topBtn.className = "ws-top no-print";
+    topBtn.type = "button";
+    topBtn.textContent = "↑";
+    topBtn.setAttribute("aria-label", "Back to top");
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.body.appendChild(topBtn);
+
+    // --- active section highlighting ---
+    if (chapters.length && "IntersectionObserver" in window) {
+      var byId = {};
+      links.forEach(function (L, i) { byId[items[i].id] = L.a; });
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            links.forEach(function (L) { L.a.classList.remove("active"); });
+            var a = byId[e.target.id];
+            if (a) a.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-15% 0px -70% 0px" });
+      chapters.forEach(function (sec) { obs.observe(sec); });
+    }
+
+    // --- prev / next buttons at the end of each lesson ---
+    if (chapters.length) {
+      chapters.forEach(function (sec, i) {
+        var nav = document.createElement("div");
+        nav.className = "ws-navbtns no-print";
+        if (i > 0) {
+          var prev = document.createElement("a");
+          prev.href = "#" + items[i - 1].id;
+          prev.innerHTML = '<span class="ws-dir">← Previous lesson</span>';
+          prev.appendChild(document.createTextNode(items[i - 1].label));
+          nav.appendChild(prev);
+        } else {
+          nav.appendChild(document.createElement("span"));
+        }
+        if (i < chapters.length - 1) {
+          var next = document.createElement("a");
+          next.className = "ws-next";
+          next.href = "#" + items[i + 1].id;
+          next.innerHTML = '<span class="ws-dir">Next lesson →</span>';
+          next.appendChild(document.createTextNode(items[i + 1].label));
+          nav.appendChild(next);
+        }
+        sec.appendChild(nav);
+      });
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
 </script>
 </body>
 </html>
