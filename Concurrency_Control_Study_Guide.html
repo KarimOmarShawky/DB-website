@@ -7,72 +7,311 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study-site.css">
 <style>
-:root{--ink:#1d1b26;--ink2:#4a4658;--muted:#7a768a;--paper:#fffdf8;--panel:#f6f2e9;--line:#d9d2c3;--blue:#2459a8;--blueS:#e3ecfa;--green:#1f7a4d;--greenS:#e0f3e8;--red:#b8322a;--redS:#fbe5e2;--amber:#b5770c;--amberS:#fff1d1;--violet:#6a3fb5;--violetS:#ece5fa;--teal:#0f766e;--tealS:#d7f0ec;--note:#fff4a8;--hand:'Caveat','Comic Sans MS',cursive;--serif:'Fraunces',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
-*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact;scroll-behavior:smooth}
+
+:root{
+  --ink:#1d1b26; --ink-2:#4a4658; --muted:#7a768a;
+  --paper:#fffdf8; --panel:#f6f2e9; --line:#d9d2c3;
+  --blue:#2459a8; --blue-soft:#e3ecfa;
+  --green:#1f7a4d; --green-soft:#e0f3e8;
+  --red:#b8322a; --red-soft:#fbe5e2;
+  --amber:#b5770c; --amber-soft:#fff1d1;
+  --violet:#6a3fb5; --violet-soft:#ece5fa;
+  --note:#fff4a8;
+  --hand:'Caveat', 'Comic Sans MS', cursive;
+  --serif:'Fraunces', Georgia, serif;
+  --sans:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;background:#e9e4d8;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.62}
 .doc{max-width:900px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.12)}
-.sheet{padding:52px 60px;position:relative}.chapter{border-top:1px dashed var(--line);content-visibility:auto;contain-intrinsic-size:auto 800px}
-h1,h2,h3,h4{font-family:var(--serif);line-height:1.15;margin:0 0 .4em}h2{font-size:33px;font-weight:800}h3{font-size:22px;margin-top:1.5em;color:var(--blue)}h4{font-size:16px;font-family:var(--sans);margin-top:1.1em}
-p{margin:.55em 0}ul,ol{padding-left:1.3em;margin:.5em 0}li{margin:.22em 0}
-code{font-family:var(--mono);font-size:.88em;background:var(--panel);padding:1px 5px;border-radius:4px}
-.kicker{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--ink);padding:4px 10px;border-radius:3px;margin-bottom:12px}
-.lead{font-size:17px;color:var(--ink2)}.hand{font-family:var(--hand);font-size:1.3em}.muted{color:var(--muted)}
-.c-blue{color:var(--blue)}.c-green{color:var(--green)}.c-red{color:var(--red)}.c-teal{color:var(--teal)}
+.sheet{padding:56px 64px;position:relative}
+.chapter{border-top:1px dashed var(--line);content-visibility:auto;contain-intrinsic-size:auto 800px}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.15;margin:0 0 .4em}
+h2{font-size:34px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:22px;font-weight:700;margin-top:1.6em;color:var(--blue)}
+h4{font-size:17px;font-family:var(--sans);font-weight:700;margin-top:1.2em}
+p{margin:.55em 0}
+ul,ol{padding-left:1.3em;margin:.5em 0}
+li{margin:.2em 0}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--panel);padding:1px 5px;border-radius:4px}
+b,strong{font-weight:700}
+.kicker{display:inline-block;font-family:var(--sans);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--ink);padding:4px 10px;border-radius:3px;margin-bottom:12px}
+.lead{font-size:17px;color:var(--ink-2)}
+.hand{font-family:var(--hand);font-size:1.35em;line-height:1.1}
+.muted{color:var(--muted)}
+.c-blue{color:var(--blue)} .c-green{color:var(--green)} .c-red{color:var(--red)} .c-amber{color:var(--amber)} .c-violet{color:var(--violet)}
 .src{font-size:11.5px;color:var(--muted);font-style:italic}
-.cover{min-height:1020px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 85% 10%,#ffe9a8 0,transparent 40%),radial-gradient(circle at 10% 90%,#d7f0ec 0,transparent 45%),var(--paper)}
-.cover h1{font-size:64px;font-weight:800;margin:10px 0 6px}.cover h1 span{color:var(--teal)}
-.cover .sub{font-size:19px;color:var(--ink2);max-width:640px}
-.badge{font-family:var(--hand);font-size:28px;color:var(--red);transform:rotate(-3deg);display:inline-block;margin-top:12px}
-.cover-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:13px}.cover-meta div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.cover-meta b{display:block;font-family:var(--serif);font-size:24px}
-.toc{columns:2;column-gap:36px;padding:0;list-style:none}.toc li{break-inside:avoid;display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line)}.toc .n{font-family:var(--serif);font-weight:800;color:var(--teal);min-width:30px}.toc a{color:inherit;text-decoration:none}
-.box{border-radius:12px;padding:16px 20px;margin:18px 0;position:relative;break-inside:avoid}.box>.tag{position:absolute;top:-13px;left:16px;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;color:#fff}
-.brain{background:var(--violetS);border:2px solid var(--violet)}.brain>.tag{background:var(--violet)}
-.watch{background:var(--redS);border:2px solid var(--red)}.watch>.tag{background:var(--red)}
-.key{background:var(--greenS);border:2px solid var(--green)}.key>.tag{background:var(--green)}
-.example{background:var(--blueS);border:2px solid var(--blue)}.example>.tag{background:var(--blue)}
-.lecture{background:var(--amberS);border:2px solid var(--amber)}.lecture>.tag{background:var(--amber)}
-.nodumb{background:#fff;border:2px dashed var(--ink2)}.nodumb>.tag{background:var(--ink2)}.nodumb dt{font-weight:700;margin-top:10px}.nodumb dt::before{content:"Q: ";color:var(--red);font-family:var(--serif)}.nodumb dd{margin:2px 0 0}.nodumb dd::before{content:"A: ";font-weight:700;color:var(--green);font-family:var(--serif)}
-.sticky{background:var(--note);font-family:var(--hand);font-size:22px;line-height:1.15;padding:14px 18px;box-shadow:2px 4px 10px rgba(0,0,0,.15);transform:rotate(-1.5deg);width:fit-content;max-width:340px;margin:14px 0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;break-inside:avoid}.card h4{margin-top:0}
-.figure{margin:20px 0;padding:16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;break-inside:avoid}.figure figcaption{font-size:13px;color:var(--ink2);margin-top:8px;text-align:center}
-svg{max-width:100%;height:auto;display:block;margin:0 auto}svg text{font-family:var(--sans)}
-table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}table.t th{background:var(--panel)}table.t.center td,table.t.center th{text-align:center}
-pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2;padding:14px 16px;border-radius:10px;overflow-x:auto;line-height:1.5}
-.formula{font-family:var(--serif);font-size:21px;text-align:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;margin:16px auto;max-width:600px}.formula small{display:block;font-family:var(--sans);font-size:13px;color:var(--ink2)}
-.strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.op{font-family:var(--mono);font-size:12.5px;border:1.5px solid var(--ink);border-radius:7px;padding:3px 8px;background:#fff}.op.ix{background:#e3ecfa}.op.iy{background:#fbe5e2}.op.iz{background:#e0f3e8}.op.ic{background:#fff1d1}.op.hit{background:#ffe17a;font-weight:700}
-.flow{display:flex;flex-direction:column;max-width:560px}.flow .step{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}.flow .step b{font-family:var(--serif);font-size:20px;color:var(--teal);min-width:26px}.flow .arrow{text-align:center;color:var(--muted);padding:3px 0}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.pill.ok{background:var(--greenS);color:var(--green);border:1px solid var(--green)}.pill.no{background:var(--redS);color:var(--red);border:1px solid var(--red)}.pill.na{background:var(--panel);color:var(--ink2);border:1px solid var(--line)}
-.q{break-inside:avoid;margin:10px 0 14px;padding-left:38px;position:relative}.q .qn{position:absolute;left:0;top:0;font-family:var(--serif);font-weight:800;color:var(--teal);font-size:17px}.q ol.opts{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}.q ol.opts li::before{content:attr(data-l)") ";font-weight:700;color:var(--ink2)}.q .lines{border-bottom:1px solid var(--line);height:26px}
-.ans{break-inside:avoid;margin:8px 0;padding:8px 0 8px 38px;position:relative;border-bottom:1px dotted var(--line)}.ans .qn{position:absolute;left:0;top:8px;font-family:var(--serif);font-weight:800;color:var(--green)}.ans b.a{color:var(--green)}
-.study-nav{position:sticky;top:0;z-index:20;background:#fffdf8ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.study-nav-inner{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.study-brand{font-weight:800;color:var(--ink);text-decoration:none}.back-home{color:var(--teal);font-weight:700;text-decoration:none}
-.print-btn{border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer}
-.iq{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}.iq button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font:inherit}.iq button.correct{background:var(--greenS);border-color:var(--green)}.iq button.wrong{background:var(--redS);border-color:var(--red)}.iq .why{display:none;font-size:14px;color:var(--ink2)}
-#scorebar{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-@media(max-width:760px){.sheet{padding:34px 22px}.grid2,.grid3{grid-template-columns:1fr}.toc{columns:1}.cover h1{font-size:44px}.q ol.opts{grid-template-columns:1fr}}
-@media print{.chapter{content-visibility:visible}.no-print,.study-nav,#scorebar{display:none!important}body{background:#fff}.doc{box-shadow:none;max-width:none}.sheet{padding:24px}.chapter{break-before:page}.cover{min-height:auto}}
+
+/* ---------- cover ---------- */
+.cover{min-height:1060px;display:flex;flex-direction:column;justify-content:space-between;background:
+ radial-gradient(circle at 85% 10%, #ffe9a8 0, transparent 40%),
+ radial-gradient(circle at 10% 90%, #d9e6fb 0, transparent 45%), var(--paper)}
+.cover h1{font-size:68px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px}
+.cover h1 span{color:var(--blue)}
+.cover .sub{font-size:19px;color:var(--ink-2);max-width:620px}
+.cover .badge{font-family:var(--hand);font-size:28px;color:var(--red);transform:rotate(-4deg);display:inline-block;margin-top:14px}
+.cover-tree{margin:20px auto 0;width:100%;max-width:720px}
+.cover-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:13px}
+.cover-meta div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cover-meta b{display:block;font-family:var(--serif);font-size:24px}
+
+/* ---------- TOC ---------- */
+.toc{columns:2;column-gap:36px;padding:0;list-style:none;counter-reset:t}
+.toc li{break-inside:avoid;display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.toc li span.n{font-family:var(--serif);font-weight:800;color:var(--blue);min-width:28px}
+.toc a{color:inherit;text-decoration:none}
+
+/* ---------- boxes (Head-First style) ---------- */
+.box{border-radius:12px;padding:16px 20px;margin:18px 0;position:relative;break-inside:avoid}
+.box > .tag{position:absolute;top:-13px;left:16px;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;color:#fff}
+.brain{background:var(--violet-soft);border:2px solid var(--violet)} .brain>.tag{background:var(--violet)}
+.watch{background:var(--red-soft);border:2px solid var(--red)} .watch>.tag{background:var(--red)}
+.key{background:var(--green-soft);border:2px solid var(--green)} .key>.tag{background:var(--green)}
+.example{background:var(--blue-soft);border:2px solid var(--blue)} .example>.tag{background:var(--blue)}
+.lecture{background:var(--amber-soft);border:2px solid var(--amber)} .lecture>.tag{background:var(--amber)}
+.nodumb{background:#fff;border:2px dashed var(--ink-2)} .nodumb>.tag{background:var(--ink-2)}
+.nodumb dt{font-weight:700;margin-top:10px}
+.nodumb dt::before{content:"Q: ";color:var(--red);font-family:var(--serif)}
+.nodumb dd{margin:2px 0 0 0}
+.nodumb dd::before{content:"A: ";font-weight:700;color:var(--green);font-family:var(--serif)}
+.sticky{background:var(--note);font-family:var(--hand);font-size:22px;line-height:1.15;padding:14px 18px;box-shadow:2px 4px 10px rgba(0,0,0,.15);transform:rotate(-1.5deg);width:fit-content;max-width:330px;margin:14px 0;break-inside:avoid}
+.sticky.r{transform:rotate(1.8deg);margin-left:auto}
+.bubble{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:10px 14px;font-family:var(--hand);font-size:21px;line-height:1.15;width:fit-content;max-width:300px}
+.bubble::after{content:"";position:absolute;left:24px;bottom:-12px;border:6px solid transparent;border-top:8px solid var(--ink)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;break-inside:avoid}
+.card h4{margin-top:0}
+.figure{margin:20px 0;padding:16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;break-inside:avoid}
+.figure figcaption,.caption{font-size:13px;color:var(--ink-2);margin-top:8px;text-align:center}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:var(--sans)}
+svg .hand{font-family:var(--hand)}
+
+table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;break-inside:avoid}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--panel);font-weight:700}
+table.t.center td,table.t.center th{text-align:center}
+
+pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2;padding:14px 16px;border-radius:10px;overflow-x:auto;line-height:1.5;break-inside:avoid}
+pre.code .k{color:#ffb86b} pre.code .c{color:#8c88a3} pre.code .s{color:#a8e6a1}
+
+.formula{font-family:var(--serif);font-size:22px;text-align:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;margin:16px auto;max-width:560px}
+.formula small{display:block;font-family:var(--sans);font-size:13px;color:var(--ink-2)}
+
+/* mini data blocks */
+.blk{display:inline-flex;flex-direction:column;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;min-width:70px;vertical-align:top}
+.blk .h{background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;text-align:center}
+.blk span{padding:2px 8px;border-top:1px solid var(--line);font-family:var(--mono);font-size:13px;text-align:center}
+.blk span.hit{background:#ffe17a;font-weight:700}
+
+/* flow */
+.flow{display:flex;flex-direction:column;gap:0;align-items:stretch;max-width:560px}
+.flow .step{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+.flow .step b.n{font-family:var(--serif);font-size:20px;color:var(--blue);min-width:26px}
+.flow .arrow{text-align:center;color:var(--muted);line-height:1;font-size:18px;padding:3px 0}
+
+/* bars */
+.bar{height:22px;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+
+/* quiz */
+.q{break-inside:avoid;margin:10px 0 14px;padding-left:38px;position:relative}
+.q .qn{position:absolute;left:0;top:0;font-family:var(--serif);font-weight:800;color:var(--blue);font-size:17px}
+.q ol.opts{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
+.q ol.opts li::before{content:attr(data-l) ") ";font-weight:700;color:var(--ink-2)}
+.q .tf{font-weight:700;color:var(--ink-2);font-size:13px;margin-left:6px}
+.q .lines{border-bottom:1px solid var(--line);height:26px}
+.ans{break-inside:avoid;margin:8px 0;padding:8px 0 8px 38px;position:relative;border-bottom:1px dotted var(--line)}
+.ans .qn{position:absolute;left:0;top:8px;font-family:var(--serif);font-weight:800;color:var(--green)}
+.ans b.a{color:var(--green)}
+.ans-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:14px}
+.ans-grid div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.ans-grid b{color:var(--blue)}
+
+/* ---------- animation ---------- */
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@keyframes glow{0%,100%{fill:#fff}50%{fill:#ffe17a}}
+@keyframes pulseR{0%,100%{box-shadow:0 0 0 0 rgba(184,50,42,.35)}50%{box-shadow:0 0 0 8px rgba(184,50,42,0)}}
+@keyframes drop{0%{transform:translateY(-30px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none;opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes path1{0%,100%{fill:#fff}8%,30%{fill:#ffe17a}}
+@keyframes path2{0%,25%,100%{fill:#fff}33%,55%{fill:#ffe17a}}
+@keyframes path3{0%,50%,100%{fill:#fff}58%,80%{fill:#ffe17a}}
+@keyframes path4{0%,75%,100%{fill:#fff}83%,97%{fill:#b8f0c8}}
+
+html.js .reveal{opacity:0}
+html.js .reveal.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+.pop{animation:pop .6s cubic-bezier(.2,.7,.2,1) both}
+.flowline{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+.sticky{animation:wiggle 5s ease-in-out infinite}
+.sticky.r{animation:none}
+.bar.anim{transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}
+.dropin{animation:drop 1s ease-out 0.4s both}
+.s1{animation:path1 4s infinite}.s2{animation:path2 4s infinite}.s3{animation:path3 4s infinite}.s4{animation:path4 4s infinite}
+.hit-pulse{animation:pulseR 1.8s infinite}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.js .reveal{opacity:1}
+}
+
+/* ---------- small screens ---------- */
+@media (max-width:720px){
+  .sheet{padding:28px 16px}
+  .grid2,.grid3,.cover-meta{grid-template-columns:1fr}
+  .toc{columns:1}
+  .cover h1{font-size:44px}
+  h2{font-size:28px}
+  .q ol.opts{grid-template-columns:1fr}
+  .ans-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ---------- print ---------- */
+@page{size:A4;margin:13mm 12mm 14mm}
+@media print{
+  body{background:#fff;font-size:12.5px}
+  .doc{box-shadow:none;max-width:none}
+  .sheet{padding:0 2mm}
+  .chapter{border-top:none;break-before:page;content-visibility:visible}
+  .cover{min-height:265mm;padding-top:10mm}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.js .reveal{opacity:1!important;transform:none!important}
+  .sticky{transform:rotate(-1.5deg)}
+  .sticky.r{transform:rotate(1.8deg)}
+  .flowline{stroke-dasharray:6 6}
+  .s1,.s2,.s3{fill:#ffe17a}.s4{fill:#b8f0c8}
+  h2,h3,h4{break-after:avoid}
+  .box,.figure,.card,table,pre,.q,.ans{break-inside:avoid}
+  .no-print{display:none!important}
+  .sheet{padding-top:3mm}
+  .box{padding-top:30px;margin-top:12px}
+  .box > .tag{top:8px}
+  pre.code{white-space:pre-wrap;word-break:break-word}
+  a{color:inherit;text-decoration:none}
+}
+.print-btn{position:fixed;right:18px;bottom:18px;z-index:9;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:12px 18px;font:600 14px var(--sans);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.print-btn:hover{background:var(--blue)}
+
+/* ---------- interactive quiz (screen only; print output unchanged) ---------- */
+@media screen{
+  .quiz-on .q .tf{display:none}
+  .quiz-on .q ol.opts li{cursor:pointer;border:1.5px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;transition:background .2s,border-color .2s,transform .15s}
+  .quiz-on .q:not(.done) ol.opts li:hover,.quiz-on .q:not(.done) ol.opts li:focus-visible{border-color:var(--blue);background:var(--blue-soft);outline:none;transform:translateX(3px)}
+  .quiz-on .q.done ol.opts li{cursor:default}
+  .quiz-on .q ol.opts li.ok{background:var(--green-soft);border-color:var(--green);font-weight:600}
+  .quiz-on .q ol.opts li.bad{background:var(--red-soft);border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red)}
+  .qi{margin-top:8px}
+  .qi .tfb{display:flex;gap:8px}
+  .qi button{font:600 13px var(--sans);border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:20px;padding:5px 14px;cursor:pointer;transition:background .2s,color .2s}
+  .qi button:hover:not(:disabled){background:var(--ink);color:#fff}
+  .qi button:disabled{cursor:default;opacity:.55}
+  .qi button.ok{background:var(--green);border-color:var(--green);color:#fff;opacity:1}
+  .qi button.bad{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+  .qi .fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:14px;animation:up .4s ease both}
+  .qi .fb.ok{background:var(--green-soft);border-left:4px solid var(--green)}
+  .qi .fb.bad{background:var(--red-soft);border-left:4px solid var(--red)}
+  .qi .fb.model{background:var(--amber-soft);border-left:4px solid var(--amber)}
+  .qi .fb pre.code{margin:8px 0 0}
+  .qi textarea{width:100%;min-height:90px;font:14px/1.5 var(--sans);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);resize:vertical}
+  .qi textarea:focus{outline:none;border-color:var(--blue)}
+  .qi .row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+  .qi .self{font-size:13px;color:var(--ink-2)}
+  .quiz-intro{background:var(--blue-soft);border:2px solid var(--blue);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .scorebar{position:fixed;left:18px;bottom:18px;z-index:9;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font:14px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.18);display:none;gap:12px;align-items:center}
+  .scorebar.show{display:flex}
+  .scorebar b{font-family:var(--serif);font-size:20px;color:var(--blue)}
+  .scorebar .meter{width:120px;height:8px;background:var(--panel);border-radius:5px;overflow:hidden}
+  .scorebar .meter i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+  .scorebar button{font:600 12px var(--sans);border:1.5px solid var(--ink);background:#fff;border-radius:16px;padding:4px 10px;cursor:pointer}
+  .scorebar button:hover{background:var(--ink);color:#fff}
+}
+@media (max-width:720px){ .scorebar{left:8px;right:8px;bottom:70px;justify-content:space-between} }
+
+/* Week 9 page extras carried from the previous build */
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.op{font-family:var(--mono);font-size:12.5px;border:1.5px solid var(--ink);border-radius:7px;padding:3px 8px;background:#fff}
+.op.ix{background:#e3ecfa}
+.op.iy{background:#fbe5e2}
+.op.iz{background:#e0f3e8}
+.op.ic{background:#fff1d1}
+.op.hit{background:#ffe17a;font-weight:700}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--greenS);color:var(--green);border:1px solid var(--green)}
+.pill.no{background:var(--redS);color:var(--red);border:1px solid var(--red)}
+.pill.na{background:var(--panel);color:var(--ink2);border:1px solid var(--line)}
+
+/* Interactive quiz (fresh styles, Week 8 palette) */
+.iq-box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;background:var(--paper)}
+.iq-q{font-weight:700;margin:0 0 10px}
+.iq-opts{display:grid;gap:8px}
+.iq-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:500 14px var(--sans);cursor:pointer}
+.iq-opts button:hover{border-color:var(--blue)}
+.iq-opts button.right{background:var(--green-soft);border-color:var(--green);font-weight:700}
+.iq-opts button.wrongpick{background:var(--red-soft);border-color:var(--red)}
+.iq-why{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--panel);font-size:14px}
+.iq-why.show{display:block}
+.iq-score{display:flex;align-items:center;gap:12px;margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:600 14px var(--sans)}
+.iq-meter{flex:1;height:10px;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.iq-meter i{display:block;height:100%;width:0;background:var(--green)}
+.iq-reset{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:600 13px var(--sans);cursor:pointer}
+
 </style>
 </head>
 <body>
-<nav class="study-nav no-print"><div class="study-nav-inner"><a class="study-brand" href="index.html">Database Engineering · Study Hub</a><span><a class="back-home" href="index.html">← All guides</a> <button class="print-btn" id="printBtn" type="button">Print / PDF</button></span></div></nav>
-<div class="doc">
+
+
+<header class="study-nav">
+  <nav class="study-nav-inner" aria-label="Primary navigation">
+    <a class="study-brand" href="index.html">
+      <span class="study-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+          <path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"></path>
+          <path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"></path>
+        </svg>
+      </span>
+      Database Engineering
+    </a>
+    <a class="back-home" href="index.html">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 4 5.5 10l6 6M6 10h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Home
+    </a>
+  </nav>
+</header>
+
+<button class="print-btn no-print" id="printBtn" type="button">Print / Save as PDF</button>
+
+<main class="doc">
+
 <section class="sheet cover">
-<div><span class="kicker">Week 9 · Concurrency Control I + II</span>
-<h1>Who Gets<br>the <span>Lock</span>?</h1>
-<p class="sub">An illustrated, example-first guide to locking and two-phase locking: binary and shared/exclusive locks, the four 2PL variants, how 2PL defeats the four concurrency problems, and how deadlock and starvation are detected, resolved and prevented. Covers both Week 9 lectures, slide by slide.</p>
-<span class="badge">Locks first. Unlocks later. No exceptions.</span>
-<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Lock compatibility teaser">
+  <div>
+    <span class="kicker">Database Management Engineering · Week 09</span>
+    <h1>Who Gets the <span>Lock?</span></h1>
+    <p class="sub">A friendly, picture-first guide to both concurrency control lectures: the four concurrency problems, binary and shared/exclusive locks, lock conversion, two-phase locking and its four variations, the lecture exercises worked step by step, and deadlock and starvation — detection, victim choice, and all five prevention schemes. Ends with a 60-question practice set and a full answer key.</p>
+    <span class="badge">Locks first. Unlocks later. No exceptions.</span>
+  </div>
+  <figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Lock compatibility teaser">
 <rect x="40" y="35" width="160" height="100" rx="12" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="120" y="78" text-anchor="middle" font-weight="700">S + S</text><text x="120" y="102" text-anchor="middle" font-size="13">share freely</text>
 <rect x="240" y="35" width="160" height="100" rx="12" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="320" y="78" text-anchor="middle" font-weight="700">S + X</text><text x="320" y="102" text-anchor="middle" font-size="13">one must wait</text>
 <rect x="440" y="35" width="160" height="100" rx="12" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="520" y="78" text-anchor="middle" font-weight="700">2PL</text><text x="520" y="102" text-anchor="middle" font-size="13">grow, then shrink</text></svg>
-<figcaption>The whole lecture in one picture: compatibility decides waiting, 2PL decides ordering.</figcaption></figure></div>
-<div class="cover-meta"><div><b>27</b>numbered lessons</div><div><b>2</b>lectures covered (I + II)</div><div><b>60</b>practice questions + key</div></div>
+<figcaption>The whole lecture in one picture: compatibility decides waiting, 2PL decides ordering.</figcaption></figure>
+  <div class="cover-meta">
+    <div><b>27</b>illustrated lessons</div>
+    <div><b>60</b>practice questions</div>
+    <div><b>100%</b>of both lectures covered</div>
+  </div>
 </section>
 <section class="sheet chapter"><span class="kicker">Contents</span><h2>What's inside</h2>
-<h3>How to use this guide</h3><p>Read the lessons in order the first time: Part I builds locks and 2PL, Part II stress-tests them with exercises, deadlock and prevention schemes. Every lecture exercise is worked step by step. Do the 60 questions closed-book, then check the key. Print mode is built in — use the Print / PDF button.</p>
+<h3>How to use this guide</h3><p>Read the lessons in order the first time: Part I builds locks and 2PL, Part II stress-tests them with exercises, deadlock and prevention schemes. Every lecture exercise is worked step by step. Do the 60 questions closed-book, then check the key. Print mode is built in — use the Print / Save as PDF button.</p>
 <h3>How schedules are drawn here</h3><p><code>S(X)</code> = shared/read lock, <code>X(X)</code> = exclusive/write lock, <code>U(X)</code> = unlock, <code>r(X)/w(X)</code> = read/write, <code>C</code> = commit. Subscripts name the transaction: <code>r1(X)</code> is T1 reading X.</p>
 <ol class="toc"><li><span class="n">01</span><a href="#l1">Where this lecture fits: ACID, the two files, and recovery</a></li><li><span class="n">02</span><a href="#l2">The four concurrency problems</a></li><li><span class="n">03</span><a href="#l3">Recoverable, cascadeless, strict</a></li><li><span class="n">04</span><a href="#l4">Conflict operations: the three-part test</a></li><li><span class="n">05</span><a href="#l5">Serializable schedules and the purpose of concurrency control</a></li><li><span class="n">06</span><a href="#l6">Binary locks</a></li><li><span class="n">07</span><a href="#l7">Shared/exclusive locks, conversion, and the compatibility matrix</a></li><li><span class="n">08</span><a href="#l8">Does locking alone guarantee serializability? No</a></li><li><span class="n">09</span><a href="#l9">Two-phase locking (2PL)</a></li><li><span class="n">10</span><a href="#l10">Applying 2PL — and meeting deadlock</a></li><li><span class="n">11</span><a href="#l11">The four 2PL variations</a></li><li><span class="n">12</span><a href="#l12">What each variation actually guarantees</a></li><li><span class="n">13</span><a href="#l13">Exercise walkthrough: classify TL1, TL2, TL3</a></li><li><span class="n">14</span><a href="#l14">From transaction type to schedule type: intersection</a></li><li><span class="n">15</span><a href="#l15">How 2PL prevents the four problems</a></li><li><span class="n">16</span><a href="#l16">2PL scorecard: pros and cons</a></li><li><span class="n">17</span><a href="#l17">Deadlock detection: wait-for graphs and timeouts</a></li><li><span class="n">18</span><a href="#l18">Deadlock resolution: choosing the victim</a></li><li><span class="n">19</span><a href="#l19">Starvation</a></li><li><span class="n">20</span><a href="#l20">Deadlock prevention: the map of five schemes</a></li><li><span class="n">21</span><a href="#l21">Prevention 1: data-item ordering</a></li><li><span class="n">22</span><a href="#l22">Prevention 2: wait-die</a></li><li><span class="n">23</span><a href="#l23">Prevention 3: wound-wait</a></li><li><span class="n">24</span><a href="#l24">Prevention 4: no-wait</a></li><li><span class="n">25</span><a href="#l25">Prevention 5: cautious-wait</a></li><li><span class="n">26</span><a href="#l26">Which prevention schemes avoid starvation?</a></li><li><span class="n">27</span><a href="#l27">Exam method, cheat sheet, and dictionary</a></li><li><span class="n">28</span><a href="#quiz">60 questions + interactive quiz</a></li><li><span class="n">29</span><a href="#key">Answers &amp; explanations</a></li></ol></section>
 <section class="sheet chapter" id="l1"><span class="kicker">Lesson 01</span><h2>Where this lecture fits: ACID, the two files, and recovery</h2><p class="src">Week 9 Part I · slides 2–4</p>
@@ -95,6 +334,25 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <figcaption>Work is logged first; only confirmed changes belong in the master file.</figcaption></figure>
 <p>Three questions drive the whole topic. How do we stop interleaved work from making the database inconsistent? What happens when only some effects of a transaction have been moved across? And what happens if the system fails mid-execution? The first two are answered by <b>concurrency-control mechanisms</b>; the last is answered by <b>recovery techniques</b>. This guide covers the concurrency half, and shows exactly where recovery checks (recoverable, cascadeless, strict) reappear.</p>
 <div class="box key"><span class="tag">Big picture</span><p>Locking decides <b>who may touch an item and when</b>. Recovery decides <b>what survives a failure</b>. Week 9 connects them: the 2PL variants differ precisely in what they guarantee about commit order.</p></div>
+
+<h3>Worked example: a crash halfway through a transfer</h3>
+<p>Suppose accounts start at <code>A = 500</code> and <code>B = 300</code>, and transaction T1 moves 100 from A to B. The log records each step before the master file is touched, so we can watch exactly what a crash leaves behind at each moment.</p>
+<table class="t"><tr><th>Step</th><th>Action</th><th>LDF (log)</th><th>MDF (master)</th><th>ACID check</th></tr>
+<tr><td>1</td><td>T1 begins; writes “A: 500 → 400” to log</td><td>T1: A 500→400</td><td>A=500, B=300</td><td>Nothing confirmed yet</td></tr>
+<tr><td>2</td><td>T1 writes “B: 300 → 400” to log</td><td>T1: A 500→400; B 300→400</td><td>A=500, B=300</td><td>Still uncommitted</td></tr>
+<tr><td>3</td><td>Crash before commit</td><td>Log survives intact</td><td>A=500, B=300</td><td>Atomicity demands undo</td></tr>
+<tr><td>4</td><td>Recovery reads log, finds no commit record</td><td>Undo T1</td><td>A=500, B=300</td><td>Total stays 800 ✓</td></tr>
+<tr><td>5 (alternative)</td><td>Crash <i>after</i> commit record is logged</td><td>T1 committed</td><td>A=400, B=400 after redo</td><td>Durability: redo, never undo</td></tr></table>
+<p><b>Takeaway:</b> the log is the memory that lets recovery tell “started but never confirmed” (undo it) from “confirmed” (redo it), which is how atomicity and durability survive a crash.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Crash recovery timeline">
+<rect x="20" y="60" width="140" height="70" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="90" y="90" text-anchor="middle" font-weight="700">1. Log writes</text><text x="90" y="112" text-anchor="middle" font-size="12">A→400, B→400</text>
+<path d="M170 95 H220" stroke="#1d1b26" stroke-width="2" marker-end="url(#a1)"/><defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#1d1b26"/></marker></defs>
+<rect x="230" y="60" width="150" height="70" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="305" y="90" text-anchor="middle" font-weight="700">2. Crash?</text><text x="305" y="112" text-anchor="middle" font-size="12">commit logged?</text>
+<path d="M305 130 V160 H160" stroke="#b8322a" stroke-width="2" fill="none" marker-end="url(#a1)"/><text x="200" y="152" text-anchor="middle" font-size="12" fill="#b8322a">no → UNDO</text>
+<path d="M390 95 H440" stroke="#1d1b26" stroke-width="2" marker-end="url(#a1)"/><text x="415" y="85" text-anchor="middle" font-size="12" fill="#1f7a4d">yes</text>
+<rect x="450" y="60" width="160" height="70" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="530" y="90" text-anchor="middle" font-weight="700">3. Redo to MDF</text><text x="530" y="112" text-anchor="middle" font-size="12">A=400, B=400</text></svg>
+<figcaption>One question decides recovery: was the commit record in the log when the system failed?</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Concurrency control and recovery meet at the commit point: locking decides who may change A and B while T1 runs, and the log decides whether T1's changes count as real once it ends. Neither mechanism alone gives you ACID.</p></div>
 </section><section class="sheet chapter" id="l2"><span class="kicker">Lesson 02</span><h2>The four concurrency problems — and one table that shows them all</h2><p class="src">Week 9 Part I · slides 5–6</p>
 <p class="lead">Run transactions without any control and four classic failures appear. They are not four separate mysteries — the last two grow out of the first two.</p>
 <table class="t"><tr><th>Problem</th><th>What goes wrong</th><th>One-line symptom</th></tr>
@@ -109,6 +367,29 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <div class="box watch"><span class="tag">Watch it!</span><p>Ask yourself what Tran-3 does next. If it <i>writes</i> X based on the value it read — a value produced by a transaction that might still abort — the damage spreads from a bad read into bad stored data. That is the bridge to recoverability in the next lesson.</p></div>
 <div class="sticky">Many readers can share. Only one writer at a time. That file-open intuition becomes locking.</div>
 <p>The lecture's intuition is the everyday file rule: when you open a file to write, you lock it; many people may read together, but only one may write, and the item is released when you are done. The rest of Part I turns that intuition into protocols.</p>
+
+<h3>Worked example: two cashiers, one stock count</h3>
+<p>Try a fresh scenario: item <code>Stock = 40</code>. T1 sells 5 units and T2 sells 8 units, both computing from what they read. With no control, the interleaving below loses one sale entirely — follow the local copies carefully.</p>
+<table class="t"><tr><th>Step</th><th>Operation</th><th>Value seen / computed</th><th>Stored Stock</th><th>What just happened</th></tr>
+<tr><td>1</td><td><code>r1(Stock)</code></td><td>T1 sees 40</td><td>40</td><td>—</td></tr>
+<tr><td>2</td><td><code>r2(Stock)</code></td><td>T2 sees 40</td><td>40</td><td>Both start from 40</td></tr>
+<tr><td>3</td><td>T1 local: 40 − 5</td><td>T1 holds 35</td><td>40</td><td>—</td></tr>
+<tr><td>4</td><td>T2 local: 40 − 8</td><td>T2 holds 32</td><td>40</td><td>T2 never saw T1's sale</td></tr>
+<tr><td>5</td><td><code>w1(Stock)</code></td><td>—</td><td>35</td><td>T1's sale recorded</td></tr>
+<tr><td>6</td><td><code>w2(Stock)</code></td><td>—</td><td>32</td><td>T1's sale overwritten — lost update</td></tr></table>
+<p><b>Takeaway:</b> the correct result after both sales is 40 − 5 − 8 = 27, but the database shows 32, because T2's write was based on a stale read and silently erased T1's update.</p>
+<figure class="figure"><svg viewBox="0 0 640 200" role="img" aria-label="Lost update diagram">
+<rect x="30" y="30" width="150" height="50" rx="8" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="105" y="60" text-anchor="middle" font-weight="700">T1 reads 40</text>
+<rect x="30" y="120" width="150" height="50" rx="8" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="105" y="150" text-anchor="middle" font-weight="700">T2 reads 40</text>
+<path d="M190 55 H300" stroke="#2459a8" stroke-width="2" marker-end="url(#a2)"/><defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#1d1b26"/></marker></defs>
+<path d="M190 145 H300" stroke="#b8322a" stroke-width="2" marker-end="url(#a2)"/>
+<rect x="310" y="30" width="130" height="50" rx="8" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="375" y="60" text-anchor="middle" font-weight="700">T1 writes 35</text>
+<rect x="310" y="120" width="130" height="50" rx="8" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="375" y="150" text-anchor="middle" font-weight="700">T2 writes 32</text>
+<path d="M450 145 H500" stroke="#b8322a" stroke-width="2" marker-end="url(#a2)"/>
+<rect x="510" y="105" width="110" height="70" rx="8" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="565" y="135" text-anchor="middle" font-weight="700">Stock = 32</text><text x="565" y="155" text-anchor="middle" font-size="12">should be 27</text>
+<text x="375" y="195" text-anchor="middle" font-size="13">Both computed from 40 — one update must vanish.</text></svg>
+<figcaption>A lost update needs only two reads of the same old value followed by two writes.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out:</span><p>Now imagine T3 reads Stock between steps 5 and 6, sees 35, and prints a report — then reads it again after step 6 and sees 32. That second anomaly (unrepeatable read) and any total built from the two readings (incorrect summary) are not new bugs; they are the same uncontrolled interleaving seen from a reader's chair.</p></div>
 </section><section class="sheet chapter" id="l3"><span class="kicker">Lesson 03</span><h2>Recoverable, cascadeless, strict — the checks locking must respect</h2><p class="src">Week 9 Part I · slide 7 (building on Week 7)</p>
 <p class="lead">Before inventing locks, fix the vocabulary of failure. Three schedule properties from earlier weeks decide whether an abort can be handled cleanly.</p>
 <div class="grid3">
@@ -122,6 +403,21 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <tr><td>Recoverable</td><td>Yes, if reader commits later</td><td>Yes</td><td>Yes</td></tr>
 <tr><td>Cascadeless</td><td>No</td><td>No</td><td>Yes</td></tr>
 <tr><td>Strict</td><td>No</td><td>No</td><td>No</td></tr></table>
+
+<h3>Worked example: grading one schedule against all three checks</h3>
+<p>Take a new schedule on item <code>P</code>: T1 writes P, T2 reads P and writes Q based on it, T1 aborts, then T2 tries to commit. Walk it step by step and grade each property as you go.</p>
+<table class="t"><tr><th>Step</th><th>Operation</th><th>Recoverable?</th><th>Cascadeless?</th><th>Strict?</th></tr>
+<tr><td>1</td><td><code>w1(P)</code> — P: 10 → 99 (uncommitted)</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td><code>r2(P)</code> — T2 reads 99</td><td>At risk: T2 now depends on T1</td><td><span class="pill no">Fail</span> dirty read</td><td><span class="pill no">Fail</span></td></tr>
+<tr><td>3</td><td><code>w2(Q)</code> using 99; T2 wants to commit</td><td><span class="pill no">Fail if C2 before C1</span></td><td>Already failed</td><td>Already failed</td></tr>
+<tr><td>4</td><td>T1 aborts — P rolls back to 10</td><td>T2 must abort too (cascade)</td><td>—</td><td>—</td></tr></table>
+<p><b>Takeaway:</b> this schedule fails cascadeless and strict at step 2, and it only stays recoverable if T2 is forced to wait for T1's outcome — which is exactly the cascade the stronger properties exist to prevent.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Nested schedule properties">
+<rect x="70" y="20" width="500" height="170" rx="14" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="320" y="45" text-anchor="middle" font-weight="700" fill="#2459a8">RECOVERABLE — reader commits after writer</text>
+<rect x="120" y="60" width="400" height="115" rx="12" fill="#d7f0ec" stroke="#0f766e" stroke-width="2"/><text x="320" y="85" text-anchor="middle" font-weight="700" fill="#0f766e">CASCADELESS — read only committed data</text>
+<rect x="175" y="100" width="290" height="60" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="320" y="125" text-anchor="middle" font-weight="700" fill="#1f7a4d">STRICT</text><text x="320" y="145" text-anchor="middle" font-size="12">no read/write until writer ends</text></svg>
+<figcaption>Each inner property is stronger: strict ⇒ cascadeless ⇒ recoverable.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p>Try flipping step 3: if T2 <i>writes</i> P instead of reading it while T1 is still uncommitted, cascadeless survives but strict still fails. That single difference — write-after-write is tolerated by cascadeless, forbidden by strict — is the favourite exam discriminator between the two. When you grade a schedule, always test the read-after-write pairs first (they decide cascadeless), then the write-after-write pairs (they decide strict), and only then ask whether commit order saves recoverability.</p></div>
 </section><section class="sheet chapter" id="l4"><span class="kicker">Lesson 04</span><h2>Conflict operations: the three-part test</h2><p class="src">Week 9 Part I · slide 8</p>
 <p class="lead">Almost every test in this topic reduces to one question: do these two operations conflict?</p>
 <div class="formula">Conflict ⇔ different transactions <b>and</b> same data item <b>and</b> at least one is a write<small>All three conditions must hold together.</small></div>
@@ -133,6 +429,26 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <tr><td><code>W1(X), W2(X)</code></td><td><span class="pill no">Conflict</span></td><td>Write–write on one item always conflicts.</td></tr></table>
 <div class="box nodumb"><span class="tag">No dumb questions</span><dl><dt>Do two reads ever conflict?</dt><dd>Never. Reads do not change the item, so their order cannot matter.</dd><dt>Does the order of a conflicting pair matter?</dt><dd>Yes — that is the whole point. Swapping a conflicting pair can change the result; swapping a non-conflicting pair cannot.</dd></dl></div>
 <p>Locking is simply a machine for controlling these pairs: if two operations would conflict, the lock manager makes one of them wait (or, in some protocols, aborts one transaction).</p>
+
+<h3>Worked example: scanning a schedule for conflicts, pair by pair</h3>
+<p>Consider this fresh schedule: <code>r1(A), r2(A), w3(B), r1(B), w2(A), r3(A), w1(C), r2(C)</code>. Apply the three-part test to every cross-transaction pair on the same item — different transactions, same item, at least one write.</p>
+<table class="t center"><tr><th>Pair (in order)</th><th>Different Tx?</th><th>Same item?</th><th>≥1 write?</th><th>Verdict</th></tr>
+<tr><td><code>r1(A), r2(A)</code></td><td>Yes</td><td>Yes (A)</td><td>No</td><td><span class="pill na">No conflict</span></td></tr>
+<tr><td><code>r1(A), w2(A)</code></td><td>Yes</td><td>Yes (A)</td><td>Yes</td><td><span class="pill no">Conflict T1→T2</span></td></tr>
+<tr><td><code>w3(B), r1(B)</code></td><td>Yes</td><td>Yes (B)</td><td>Yes</td><td><span class="pill no">Conflict T3→T1</span></td></tr>
+<tr><td><code>r2(A), w2(A)</code></td><td>No</td><td>Yes</td><td>Yes</td><td><span class="pill na">No conflict</span></td></tr>
+<tr><td><code>w2(A), r3(A)</code></td><td>Yes</td><td>Yes (A)</td><td>Yes</td><td><span class="pill no">Conflict T2→T3</span></td></tr>
+<tr><td><code>w1(C), r2(C)</code></td><td>Yes</td><td>Yes (C)</td><td>Yes</td><td><span class="pill no">Conflict T1→T2</span></td></tr></table>
+<p><b>Takeaway:</b> only four pairs conflict, and their directions (T3→T1→T2→T3) already hint at a cycle — conflicts are the raw material from which serializability is judged.</p>
+<figure class="figure"><svg viewBox="0 0 640 180" role="img" aria-label="Three-part conflict test flowchart">
+<rect x="20" y="60" width="150" height="60" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="95" y="85" text-anchor="middle" font-weight="700">Different</text><text x="95" y="105" text-anchor="middle" font-weight="700">transactions?</text>
+<path d="M180 90 H220" stroke="#1d1b26" stroke-width="2" marker-end="url(#a4)"/><defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#1d1b26"/></marker></defs><text x="200" y="80" text-anchor="middle" font-size="12" fill="#1f7a4d">yes</text>
+<rect x="230" y="60" width="150" height="60" rx="10" fill="#d7f0ec" stroke="#0f766e" stroke-width="2"/><text x="305" y="85" text-anchor="middle" font-weight="700">Same data</text><text x="305" y="105" text-anchor="middle" font-weight="700">item?</text>
+<path d="M390 90 H430" stroke="#1d1b26" stroke-width="2" marker-end="url(#a4)"/><text x="410" y="80" text-anchor="middle" font-size="12" fill="#1f7a4d">yes</text>
+<rect x="440" y="60" width="170" height="60" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="525" y="85" text-anchor="middle" font-weight="700">At least one</text><text x="525" y="105" text-anchor="middle" font-weight="700">write? → CONFLICT</text>
+<text x="320" y="160" text-anchor="middle" font-size="13">Any “no” along the way ⇒ the pair can swap order freely.</text></svg>
+<figcaption>Run the three questions in order; a conflict needs three yeses.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Notice <code>r2(A), w2(A)</code>: a read followed by a write <i>inside one transaction</i> is the most normal pattern in the world and never counts as a conflict — condition 1 exists precisely to exclude a transaction's own internal order.</p></div>
 </section><section class="sheet chapter" id="l5"><span class="kicker">Lesson 05</span><h2>Serializable schedules and the purpose of concurrency control</h2><p class="src">Week 9 Part I · slides 9–11</p>
 <p class="lead">The target is not to stop concurrency. The target is concurrency whose <i>effect</i> could have come from running transactions one after another.</p>
 <div class="formula">S is serializable ⇔ S is equivalent to some serial schedule S′ of the same transactions<small>Week 8 tested this with precedence graphs. Week 9 enforces it while schedules run.</small></div>
@@ -149,6 +465,22 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <div class="card"><h4>Timestamping</h4><p>Each transaction carries a timestamp; conflicts are resolved by age. Part II uses timestamps inside deadlock-prevention schemes (wait-die, wound-wait).</p></div>
 </div>
 <div class="box key"><span class="tag">Key idea</span><p>Testing serializability after the fact (Week 8) and <b>enforcing</b> it during execution (Week 9) are two sides of one coin. Locking protocols are enforcement machines.</p></div>
+
+<h3>Worked example: one interleaving that passes, one that fails</h3>
+<p>Let <code>M = 100</code>. T1 adds 10 to M; T2 doubles M. Compare two interleavings against the two possible serial orders — the numbers decide serializability, not the interleaving's appearance.</p>
+<table class="t"><tr><th>Execution</th><th>Steps with values</th><th>Final M</th><th>Matches a serial order?</th></tr>
+<tr><td>Serial T1 → T2</td><td>r1=100, w1=110; r2=110, w2=220</td><td>220</td><td>— (reference)</td></tr>
+<tr><td>Serial T2 → T1</td><td>r2=100, w2=200; r1=200, w1=210</td><td>210</td><td>— (reference)</td></tr>
+<tr><td>Interleaving S<sub>ok</sub>: r1, w1, r2, w2</td><td>r1=100, w1=110; r2=110, w2=220</td><td>220</td><td><span class="pill ok">Yes — T1→T2</span></td></tr>
+<tr><td>Interleaving S<sub>bad</sub>: r1, r2, w1, w2</td><td>r1=100, r2=100; w1=110, w2=200</td><td>200</td><td><span class="pill no">No — neither 220 nor 210</span></td></tr></table>
+<p><b>Takeaway:</b> S<sub>ok</sub> is serializable because its effect equals serial T1→T2, while S<sub>bad</sub> produces 200 — a result no serial order can produce — so concurrency control must prevent S<sub>bad</sub> from ever forming.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Serializable versus non-serializable interleavings">
+<rect x="30" y="35" width="270" height="55" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="165" y="58" text-anchor="middle" font-weight="700">S_ok: r1 w1 r2 w2 → 220</text><text x="165" y="78" text-anchor="middle" font-size="12">≡ serial T1 → T2 ✓</text>
+<rect x="340" y="35" width="270" height="55" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="475" y="58" text-anchor="middle" font-weight="700">S_bad: r1 r2 w1 w2 → 200</text><text x="475" y="78" text-anchor="middle" font-size="12">≡ no serial order ✗</text>
+<rect x="30" y="120" width="270" height="45" rx="10" fill="#fff" stroke="#2459a8" stroke-width="2"/><text x="165" y="148" text-anchor="middle" font-weight="700" fill="#2459a8">CC allows S_ok</text>
+<rect x="340" y="120" width="270" height="45" rx="10" fill="#fff" stroke="#b8322a" stroke-width="2"/><text x="475" y="148" text-anchor="middle" font-weight="700" fill="#b8322a">CC blocks S_bad (wait / abort)</text></svg>
+<figcaption>Serializability is about equivalent effect, not about running one-at-a-time.</figcaption></figure>
+<div class="box lecture"><span class="tag">From the lecture</span><p>This is why the mechanism's decision is always “wait or roll back”: when T2's read would create S<sub>bad</sub>, making T2 wait until T1 finishes converts the schedule into S<sub>ok</sub> without losing concurrency everywhere else.</p></div>
 </section><section class="sheet chapter" id="l6"><span class="kicker">Lesson 06</span><h2>Binary locks: the simplest possible lock</h2><p class="src">Week 9 Part I · slides 12–14</p>
 <p class="lead">Start with the crudest tool: an item is either locked or it is not.</p>
 <p>A <b>lock</b> is a flag attached to a data item. The item can be as small as a cell or as large as a row, column, table, or the whole database — that choice is the lock's <i>granularity</i>.</p>
@@ -169,6 +501,25 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <h3>Implementation: lock table + lock manager + queue</h3>
 <p>The <b>lock manager</b> keeps a <b>lock table</b> with three columns — data item, a boolean LOCK flag, and the holding transaction's ID — plus a queue of waiting transactions. Every lock request is checked against the table; if the item is free the lock is granted, otherwise the requester waits in the queue.</p>
 <div class="box watch"><span class="tag">Watch it!</span><p>Binary locking has a fatal inefficiency: it treats a reader exactly like a writer. Ten transactions that only want to <i>read</i> X must queue up one at a time, even though read–read access is perfectly safe. The lecture calls this <b>not a practical protocol</b> — which motivates shared/exclusive locks next.</p></div>
+
+<h3>Worked example: binary locks on fresh items, with the lock table live</h3>
+<p>Use new items <code>P</code> and <code>Q</code>. T1 needs <code>r(P), w(P)</code>; T2 needs <code>r(P), r(Q)</code>. Watch the lock table (item, LOCK flag, holder) change as the binary protocol forces T2 to queue — even though T2 only reads P.</p>
+<table class="t"><tr><th>Step</th><th>Request</th><th>Lock table after step</th><th>Queue</th><th>Result</th></tr>
+<tr><td>1</td><td><code>L1(P)</code></td><td>P: LOCK=1, holder=T1</td><td>—</td><td><span class="pill ok">Granted</span></td></tr>
+<tr><td>2</td><td><code>r1(P)</code></td><td>P: LOCK=1, holder=T1</td><td>—</td><td>Reads freely</td></tr>
+<tr><td>3</td><td><code>L2(P)</code></td><td>P: LOCK=1, holder=T1</td><td>T2 waits</td><td><span class="pill no">Blocked</span> — binary lock can't tell reader from writer</td></tr>
+<tr><td>4</td><td><code>w1(P)</code>, then <code>U1(P)</code></td><td>P: LOCK=0</td><td>T2 at front</td><td>Item released</td></tr>
+<tr><td>5</td><td><code>L2(P)</code> retried; <code>L2(Q)</code></td><td>P: T2; Q: T2</td><td>—</td><td><span class="pill ok">Granted</span></td></tr>
+<tr><td>6</td><td><code>r2(P), r2(Q), U2(P), U2(Q)</code></td><td>P: 0, Q: 0</td><td>—</td><td>T2 finishes</td></tr></table>
+<p><b>Takeaway:</b> binary locking is correct but wasteful — step 3 blocks a harmless reader — and that single inefficiency is the entire motivation for splitting locks into shared and exclusive modes.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Binary lock manager and queue">
+<rect x="30" y="55" width="170" height="80" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="115" y="88" text-anchor="middle" font-weight="700">Lock Manager</text><text x="115" y="110" text-anchor="middle" font-size="12">checks every request</text>
+<path d="M210 95 H280" stroke="#1d1b26" stroke-width="2" marker-end="url(#a6)"/><defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#1d1b26"/></marker></defs>
+<rect x="290" y="45" width="180" height="100" rx="10" fill="#fff" stroke="#0f766e" stroke-width="2"/><text x="380" y="70" text-anchor="middle" font-weight="700" fill="#0f766e">Lock Table</text><text x="380" y="92" text-anchor="middle" font-size="12">P | 1 | T1</text><text x="380" y="110" text-anchor="middle" font-size="12">Q | 0 | —</text><text x="380" y="128" text-anchor="middle" font-size="12">item · LOCK · holder</text>
+<rect x="500" y="55" width="110" height="80" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="555" y="88" text-anchor="middle" font-weight="700">Queue</text><text x="555" y="110" text-anchor="middle" font-size="12">T2 waiting</text>
+<text x="320" y="175" text-anchor="middle" font-size="13">Free (0) → grant · Locked (1) → enqueue the requester</text></svg>
+<figcaption>Three columns plus a queue are all a binary lock manager needs.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out:</span><p>Granularity cuts both ways: locking the whole table for T1's single-row update would block T2's unrelated Q access too. Binary locks at coarse granularity are simple to manage but serialise far more than necessary — another reason the lecture moves on quickly.</p></div>
 </section><section class="sheet chapter" id="l7"><span class="kicker">Lesson 07</span><h2>Shared/exclusive locks, conversion, and the compatibility matrix</h2><p class="src">Week 9 Part I · slides 15–18</p>
 <p class="lead">Split the lock into two modes — one for reading, one for writing — and concurrency jumps without giving up safety.</p>
 <table class="t"><tr><th>Lock</th><th>Names</th><th>Rule</th></tr>
@@ -198,6 +549,26 @@ pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2
 <p>Lecture example with T3 added (T3 only reads x): in the locked schedule, <code>S2(x)</code> and <code>S3(x)</code> can be granted together once T1 releases its exclusive lock on x — two readers sharing, exactly what binary locks forbade.</p>
 <div class="strip"><span class="op">X1(x)</span><span class="op">r1(x)</span><span class="op">S1(y)</span><span class="op">r1(y)</span><span class="op">U1(y)</span><span class="op">X2(y)</span><span class="op">r2(y)</span><span class="op">w1(x)</span><span class="op">U1(x)</span><span class="op">S2(x)</span><span class="op">S3(x)</span><span class="op">r2(x)</span><span class="op">U2(x)</span><span class="op">r3(x)</span><span class="op">U3(x)</span><span class="op">w2(y)</span><span class="op">U2(y)</span></div>
 <div class="box nodumb"><span class="tag">No dumb questions</span><dl><dt>If I hold S(X), can I write X?</dt><dd>No. A shared lock authorizes reading only. You must upgrade to X first — and the upgrade waits until you are the sole holder.</dd><dt>Can two transactions both hold X on different items?</dt><dd>Of course. Compatibility is judged per data item, not globally.</dd></dl></div>
+
+<h3>Worked example: an upgrade that must wait, then succeeds</h3>
+<p>New item <code>K</code>. T1 reads K, T2 reads K, then T1 decides to write K. Follow the lock table (mode, ReadsCount, holders) as T1's upgrade <code>S(K) → X(K)</code> is tested against the compatibility matrix.</p>
+<table class="t"><tr><th>Step</th><th>Request</th><th>Held before</th><th>Matrix check</th><th>Outcome</th></tr>
+<tr><td>1</td><td><code>S1(K)</code></td><td>—</td><td>Free</td><td><span class="pill ok">Grant</span> ReadsCount=1</td></tr>
+<tr><td>2</td><td><code>S2(K)</code></td><td>S by T1</td><td>S vs S = true</td><td><span class="pill ok">Grant</span> ReadsCount=2</td></tr>
+<tr><td>3</td><td>T1 upgrade to <code>X1(K)</code></td><td>S by T1, T2</td><td>S vs X = false</td><td><span class="pill no">Wait</span> — T2 still reading</td></tr>
+<tr><td>4</td><td><code>U2(K)</code></td><td>S by T1 only</td><td>—</td><td>ReadsCount=1; T1 now sole holder</td></tr>
+<tr><td>5</td><td>Upgrade retried</td><td>S by T1</td><td>Sole holder</td><td><span class="pill ok">Grant X1(K)</span>; T1 may write</td></tr>
+<tr><td>6</td><td><code>w1(K), U1(K)</code></td><td>X by T1</td><td>—</td><td>K released</td></tr></table>
+<p><b>Takeaway:</b> an upgrade is granted only when the requester is the <i>sole</i> holder — step 3 fails not because T1 lacks a lock, but because T2's shared lock makes S-vs-X incompatible.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Compatibility matrix visual">
+<text x="320" y="25" text-anchor="middle" font-weight="700">Held ↓ &nbsp;·&nbsp; Requested →</text>
+<rect x="170" y="40" width="140" height="50" rx="8" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="240" y="70" text-anchor="middle" font-weight="700">S + S = GRANT</text>
+<rect x="330" y="40" width="140" height="50" rx="8" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="400" y="70" text-anchor="middle" font-weight="700">S + X = WAIT</text>
+<rect x="170" y="105" width="140" height="50" rx="8" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="240" y="135" text-anchor="middle" font-weight="700">X + S = WAIT</text>
+<rect x="330" y="105" width="140" height="50" rx="8" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="400" y="135" text-anchor="middle" font-weight="700">X + X = WAIT</text>
+<text x="320" y="180" text-anchor="middle" font-size="13">Exactly one green cell — everything touching X waits.</text></svg>
+<figcaption>The whole compatibility rule in four cells.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p>What if T2 <i>also</i> tries to upgrade at step 3? Both upgrades wait for the other to release — a classic upgrade deadlock. The fix is to take <code>X(K)</code> (or an update lock) from the start whenever a write is likely, rather than upgrading a shared lock later.</p></div>
 </section><section class="sheet chapter" id="l8"><span class="kicker">Lesson 08</span><h2>Does locking alone guarantee serializability? No — the X=20, Y=30 counterexample</h2><p class="src">Week 9 Part I · slide 17 (numbered 19 in the deck)</p>
 <p class="lead">Locks stop simultaneous access. They do not, by themselves, stop a bad <i>order</i> of accesses. One small example proves it.</p>
 <p>Initial state: <code>X = 20, Y = 30</code>.</p>
@@ -220,6 +591,27 @@ unlock(Y);</pre></div>
 <tr><td>Interleaved with locks (above)</td><td>50</td><td>50</td></tr></table>
 <p>The interleaved result matches <b>neither</b> serial order, so the schedule is not serializable — despite every access being locked. The flaw is the early unlock: once T1 released Y, it could no longer stop T2 from changing the picture mid-transaction.</p>
 <div class="box key"><span class="tag">The fix, in one sentence</span><p>Prevent a transaction from acquiring <b>any new lock after it has released one</b>. That single rule is two-phase locking — the next lesson.</p></div>
+
+<h3>Worked example: the same trap with new numbers</h3>
+<p>Change the values to prove the lesson is structural, not arithmetic. Start with <code>A = 10, B = 40</code>. T1 reads B, then sets <code>A := A + B</code>; T2 reads A, then sets <code>B := A + B</code>. Each locks before accessing — but each unlocks its read item before locking its write item.</p>
+<table class="t"><tr><th>Step</th><th>Operation (with locks)</th><th>Value used</th><th>A</th><th>B</th></tr>
+<tr><td>1</td><td><code>S1(B), r1(B), U1(B)</code></td><td>T1 sees B=40</td><td>10</td><td>40</td></tr>
+<tr><td>2</td><td><code>S2(A), r2(A), U2(A)</code></td><td>T2 sees A=10</td><td>10</td><td>40</td></tr>
+<tr><td>3</td><td><code>X1(A), w1(A)</code>: A := 10 + 40</td><td>—</td><td>50</td><td>40</td></tr>
+<tr><td>4</td><td><code>X2(B), w2(B)</code>: B := 10 + 40</td><td>—</td><td>50</td><td>50</td></tr>
+<tr><td>—</td><td>Serial T1 → T2 for comparison</td><td>A=50, then B=50+40</td><td>50</td><td>90</td></tr>
+<tr><td>—</td><td>Serial T2 → T1 for comparison</td><td>B=50, then A=10+50</td><td>60</td><td>50</td></tr></table>
+<p><b>Takeaway:</b> the locked interleaving ends at (50, 50), matching neither serial order (50, 90) nor (60, 50) — locking every access was not enough, because the early unlocks let both reads capture stale values.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Early unlock gap diagram">
+<rect x="30" y="40" width="170" height="55" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="115" y="63" text-anchor="middle" font-weight="700">T1: S(B) r(B)</text><text x="115" y="82" text-anchor="middle" font-size="12">U(B) ← too early!</text>
+<rect x="235" y="40" width="170" height="55" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="320" y="63" text-anchor="middle" font-weight="700">T2: S(A) r(A)</text><text x="320" y="82" text-anchor="middle" font-size="12">U(A) ← too early!</text>
+<rect x="440" y="40" width="170" height="55" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="525" y="63" text-anchor="middle" font-weight="700">Both write</text><text x="525" y="82" text-anchor="middle" font-size="12">from stale reads</text>
+<path d="M205 67 H230" stroke="#1d1b26" stroke-width="2" marker-end="url(#a8)"/><defs><marker id="a8" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#1d1b26"/></marker></defs>
+<path d="M410 67 H435" stroke="#1d1b26" stroke-width="2" marker-end="url(#a8)"/>
+<text x="320" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#b8322a">The gap between U(read-item) and X(write-item) is where serializability leaks out.</text>
+<text x="320" y="160" text-anchor="middle" font-size="13">2PL closes the gap: no new lock after the first unlock.</text></svg>
+<figcaption>Every access was locked — the unlock <i>timing</i> broke serializability.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Diagnose any “locked but wrong” schedule by hunting for the first <code>U(X)</code> that is followed by a new lock request in the same transaction. That pattern — lock after unlock — is precisely what two-phase locking forbids.</p></div>
 </section><section class="sheet chapter" id="l9"><span class="kicker">Lesson 09</span><h2>Two-phase locking (2PL): growing, then shrinking — never back</h2><p class="src">Week 9 Part I · slides 18–20 · Part II · slides 18–20</p>
 <p class="lead">2PL adds one discipline to locking: first collect every lock you will ever need, and only then start letting go.</p>
 <div class="formula">All lock operations precede the first unlock operation<small>Once unlocking starts, requesting another lock is forbidden. This is the central rule of 2PL.</small></div>
@@ -237,6 +629,23 @@ unlock(Y);</pre></div>
 <tr><td>Reads/writes</td><td colspan="2">Allowed in both phases, on items already locked appropriately.</td></tr></table>
 <div class="box lecture"><span class="tag">From the lecture</span><p>The guarantee: <b>if every transaction in a schedule follows 2PL, the schedule is guaranteed conflict-serializable.</b> 2PL is therefore an <i>enforcement</i> protocol — it never lets a non-serializable interleaving form in the first place.</p></div>
 <div class="box watch"><span class="tag">Watch it!</span><p>2PL does not mean 'lock everything at the start' — that stronger rule is <i>conservative</i> 2PL. Basic 2PL only forbids locking after the first unlock. Confusing the two is the most common exam slip in this topic.</p></div>
+
+<h3>Worked example: counting locks to find the lock point</h3>
+<p>Take transaction T: <code>r(x); w(y); r(z)</code>. Compare a careless locking with a 2PL locking by tracking how many locks T holds after each step — the lock count tells you which phase you are in.</p>
+<table class="t"><tr><th>Step</th><th>Careless locking</th><th>Locks held</th><th>2PL locking</th><th>Locks held</th></tr>
+<tr><td>1</td><td><code>S(x), r(x)</code></td><td>1 ↑</td><td><code>S(x), r(x)</code></td><td>1 ↑ growing</td></tr>
+<tr><td>2</td><td><code>U(x)</code></td><td>0 ↓ shrinking starts</td><td><code>X(y), w(y)</code></td><td>2 ↑ growing</td></tr>
+<tr><td>3</td><td><code>X(y), w(y)</code></td><td>1 ↑ <span class="pill no">lock after unlock — violates 2PL</span></td><td><code>S(z), r(z)</code></td><td>3 ↑ <b>lock point</b></td></tr>
+<tr><td>4</td><td><code>U(y), S(z), r(z), U(z)</code></td><td>0</td><td><code>U(x), U(y), U(z)</code></td><td>0 ↓ shrinking</td></tr></table>
+<p><b>Takeaway:</b> in the 2PL column the lock count only rises to the lock point (3) and then only falls, while the careless column rises again after falling — that second rise is the exact moment 2PL is broken.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Lock count staircase for 2PL transaction">
+<path d="M60 170 H150 V130 H240 V90 H330 V50 H420 V90 H510 V170" fill="none" stroke="#0f766e" stroke-width="3"/>
+<circle cx="375" cy="50" r="6" fill="#b5770c"/><text x="375" y="35" text-anchor="middle" font-weight="700" fill="#b5770c">lock point (3 locks)</text>
+<text x="200" y="195" text-anchor="middle" font-weight="700" fill="#0f766e">GROWING: S(x) → X(y) → S(z)</text>
+<text x="490" y="195" text-anchor="middle" font-weight="700" fill="#b8322a">SHRINKING: unlocks only</text>
+<text x="60" y="160" font-size="12">0</text><text x="60" y="120" font-size="12">1</text><text x="60" y="80" font-size="12">2</text><text x="60" y="40" font-size="12">3</text></svg>
+<figcaption>Plot locks held over time: a valid 2PL transaction makes one mountain, never two.</figcaption></figure>
+<div class="box lecture"><span class="tag">From the lecture</span><p>A quick self-test for any exam schedule: mark each transaction's first <code>U(X)</code>, then scan everything after it. A single <code>S(X)</code> or <code>X(X)</code> after that mark — even on a different item — means that transaction is not 2PL, and the serializability guarantee no longer applies. Remember that reads and writes themselves are allowed in both phases; only lock and unlock operations define the phases, so do not be fooled by a <code>r(z)</code> that appears after an unlock — check whether <code>S(z)</code> was taken before it.</p></div>
 </section><section class="sheet chapter" id="l10"><span class="kicker">Lesson 10</span><h2>Applying 2PL to the counterexample — and meeting deadlock</h2><p class="src">Week 9 Part I · slides 19–20 · Part II · slides 19–20</p>
 <p class="lead">Rewrite T1 and T2 from Lesson 8 so that each takes both of its locks before releasing either one. The bad interleaving becomes impossible — but a new problem walks in.</p>
 <div class="grid2">
@@ -255,6 +664,29 @@ write_item(Y); unlock(Y);</pre></div>
 <p>But run them truly concurrently — T1′ grabs Y while T2′ grabs X, then each asks for the other's item — and both wait forever. Each holds what the other needs, and 2PL forbids either from releasing early to break the tie. The lecture names this new problem in capital letters:</p>
 <div class="formula">DEADLOCK<small>Locking bought serializability and paid with the possibility of circular waiting. Part II is largely about managing that price.</small></div>
 <div class="box brain"><span class="tag">Brain power</span><p>Why does 2PL <i>force</i> the wait instead of letting T2′ read a slightly stale Y? Because T1′'s lock on Y is precisely the promise that nobody changes Y under it. Breaking the promise re-opens the Lesson 8 counterexample.</p></div>
+
+<h3>Deepening the idea: the same trap with new numbers</h3>
+<p>Try the Lesson 8 trap again with fresh values. Let <code>A = 100</code> and <code>B = 40</code>. T3 reads B, then sets <code>A := A + B</code>. T4 reads A, then sets <code>B := B + A</code>. Without 2PL each one unlocks its read item before locking its write item, so both can read the old values (B = 40, A = 100) and both write 140 — a result no serial order produces (T3 → T4 gives A = 140, B = 180; T4 → T3 gives A = 240, B = 140). Under 2PL each transaction must take both locks before any unlock, so the second transaction simply waits. The table traces the safe 2PL run, step by step.</p>
+<table class="t">
+<tr><th>Step</th><th>Action</th><th>Locks held after step</th><th>Values</th><th>Phase</th></tr>
+<tr><td>1</td><td><code>S3(B); r3(B)</code></td><td>T3: S(B)</td><td>r3 sees B = 40</td><td>Growing</td></tr>
+<tr><td>2</td><td><code>X3(A)</code> — T3's lock point</td><td>T3: S(B), X(A)</td><td>A still 100</td><td>Growing ends</td></tr>
+<tr><td>3</td><td><code>S4(A)</code> requested → <b>waits</b> (X3(A) held)</td><td>T3: S(B), X(A) · T4: none</td><td>T4 blocked before any read</td><td>—</td></tr>
+<tr><td>4</td><td><code>r3(A); w3(A)</code> with A := 100 + 40</td><td>T3: S(B), X(A)</td><td>A = 140</td><td>Shrinking may start</td></tr>
+<tr><td>5</td><td><code>U3(B); U3(A); C3</code></td><td>T3: none</td><td>A = 140, B = 40</td><td>Done</td></tr>
+<tr><td>6</td><td><code>S4(A); r4(A); X4(B); r4(B); w4(B)</code> with B := 40 + 140</td><td>T4: S(A), X(B), then released</td><td>B = 180</td><td>Growing → shrinking</td></tr>
+<tr><td>7</td><td><code>C4</code></td><td>—</td><td>Final: A = 140, B = 180 = serial T3 → T4</td><td>Done</td></tr>
+</table>
+<p>Takeaway: 2PL did not make T4 faster — it made T4's read of A happen <i>after</i> T3 finished, which is exactly the serial order T3 → T4.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="2PL lock points and waiting">
+<rect x="30" y="30" width="270" height="62" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="165" y="56" text-anchor="middle" font-weight="700">T3 growing: S(B) then X(A)</text><text x="165" y="78" text-anchor="middle" font-size="13">lock point at step 2 · no U yet</text>
+<rect x="340" y="30" width="270" height="62" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="475" y="56" text-anchor="middle" font-weight="700">T4 requests S(A) → waits</text><text x="475" y="78" text-anchor="middle" font-size="13">X(A) is incompatible with S(A)</text>
+<rect x="30" y="118" width="270" height="62" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="165" y="144" text-anchor="middle" font-weight="700">T3 shrinking: U(B), U(A), C</text><text x="165" y="166" text-anchor="middle" font-size="13">only now may T4 proceed</text>
+<rect x="340" y="118" width="270" height="62" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="475" y="144" text-anchor="middle" font-weight="700">Deadlock twin: S3(B)+S4(A) first</text><text x="475" y="166" text-anchor="middle" font-size="13">then X3(A) and X4(B) wait forever</text>
+<path d="M300 61 H335" stroke="#1d1b26" stroke-width="2"/><path d="M165 92 V114" stroke="#1d1b26" stroke-width="2"/><path d="M300 149 H335" stroke="#1d1b26" stroke-width="2"/>
+</svg>
+<figcaption>Top row: the safe interleaving — T4 waits at its first lock request. Bottom right: the deadlock twin, where each transaction grabs its read item first and then blocks on the other's item.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch it!</span><p><b>Watch out:</b> the deadlock twin above still obeys 2PL perfectly — neither transaction unlocked anything early. 2PL guarantees serializability of schedules that <i>complete</i>; it never promised that every schedule completes. That gap is why detection and prevention fill the rest of Part II.</p></div>
 </section><section class="sheet chapter" id="l11"><span class="kicker">Lesson 11</span><h2>The four 2PL variations</h2><p class="src">Week 9 Part I · slide 21 · Part II · slide 21</p>
 <p class="lead">All four variants keep the basic two-phase rule. Each adds one extra restriction — learn them as layers, not as four unrelated protocols.</p>
 <table class="t"><tr><th>Variant</th><th>Extra rule (on top of Basic)</th><th>Memory hook</th></tr>
@@ -269,6 +701,26 @@ write_item(Y); unlock(Y);</pre></div>
 <rect x="130" y="146" width="380" height="20" rx="8" fill="#ece5fa" stroke="#6a3fb5"/><text x="320" y="161" text-anchor="middle" font-size="12" font-weight="700">RIGOROUS — all locks held to commit/abort</text></svg>
 <figcaption>Each variant keeps every rule below it in spirit: rigorous ⊃ strict ⊃ basic; conservative is a separate strengthening of basic.</figcaption></figure>
 <div class="box watch"><span class="tag">Watch it!</span><p>Conservative and Strict restrict <i>different ends</i> of the transaction. Conservative controls when locks are <b>acquired</b> (all upfront); Strict/Rigorous control when locks are <b>released</b> (only at the end). A transaction can be one, both, or neither — the exercises exploit exactly this.</p></div>
+
+<h3>Deepening the idea: one transaction, four costumes</h3>
+<p>Definitions blur together until you watch the <i>same</i> work dressed four ways. Take a single transaction <code>T: r(P); w(Q); r(R); C</code> (P = 7, Q = 0, R = 3; it writes Q := P + R = 10). The table shows the lock/unlock skeleton each variant forces. Read across a row and you can see exactly where the variants diverge: Basic only separates locks from unlocks, Conservative pulls every lock before <code>r(P)</code>, Strict pushes the X-unlock past <code>C</code>, and Rigorous pushes <i>every</i> unlock past <code>C</code>.</p>
+<table class="t">
+<tr><th>Variant</th><th>Lock skeleton for T</th><th>First unlock</th><th>X(Q) released</th><th>S(P), S(R) released</th></tr>
+<tr><td><b>Basic</b></td><td><code>S(P); r(P); S(R); r(R); X(Q); w(Q); U(P); U(R); U(Q); C</code></td><td>After w(Q), before C</td><td>Before C <span class="pill na">allowed</span></td><td>Before C</td></tr>
+<tr><td><b>Conservative</b></td><td><code>S(P); S(R); X(Q); r(P); r(R); w(Q); U(P); U(R); U(Q); C</code></td><td>After w(Q), before C</td><td>Before C</td><td>Before C</td></tr>
+<tr><td><b>Strict</b></td><td><code>S(P); r(P); S(R); r(R); X(Q); w(Q); U(P); U(R); C; U(Q)</code></td><td>After w(Q), before C</td><td>After C <span class="pill ok">required</span></td><td>Before C allowed</td></tr>
+<tr><td><b>Rigorous</b></td><td><code>S(P); r(P); S(R); r(R); X(Q); w(Q); C; U(P); U(R); U(Q)</code></td><td>After C</td><td>After C</td><td>After C <span class="pill ok">required</span></td></tr>
+</table>
+<p>Takeaway: the four variants are best read as two independent dials — <i>when locks must be complete</i> (Conservative) and <i>when locks may be released</i> (Strict, Rigorous) — both bolted onto the Basic rule.</p>
+<figure class="figure"><svg viewBox="0 0 640 220" role="img" aria-label="When each variant takes and releases locks">
+<line x1="40" y1="200" x2="610" y2="200" stroke="#1d1b26" stroke-width="2"/><text x="40" y="215" font-size="12">start</text><text x="300" y="215" font-size="12">operations r(P) · w(Q) · r(R)</text><text x="565" y="215" font-size="12">C</text>
+<rect x="40" y="20" width="300" height="28" rx="7" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="52" y="38" font-weight="700" font-size="13">BASIC — locks, then unlocks</text><rect x="350" y="20" width="120" height="28" rx="7" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="410" y="38" text-anchor="middle" font-size="13">unlocks</text>
+<rect x="40" y="60" width="150" height="28" rx="7" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="52" y="78" font-weight="700" font-size="13">CONSERVATIVE — all locks first</text><rect x="350" y="60" width="120" height="28" rx="7" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="410" y="78" text-anchor="middle" font-size="13">unlocks</text>
+<rect x="40" y="100" width="300" height="28" rx="7" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="52" y="118" font-weight="700" font-size="13">STRICT — X held to C</text><rect x="480" y="100" width="120" height="28" rx="7" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="540" y="118" text-anchor="middle" font-size="13">U(X) after C</text>
+<rect x="40" y="140" width="300" height="28" rx="7" fill="#ece5fa" stroke="#6a3fb5" stroke-width="2"/><text x="52" y="158" font-weight="700" font-size="13">RIGOROUS — all held to C</text><rect x="480" y="140" width="120" height="28" rx="7" fill="#ece5fa" stroke="#6a3fb5" stroke-width="2"/><text x="540" y="158" text-anchor="middle" font-size="13">all U after C</text>
+</svg>
+<figcaption>Blue, amber, green and violet bars show where each variant allows locking (left) and unlocking (right) relative to the operations and to commit C.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p><b>Brain check:</b> can one transaction be both Conservative <i>and</i> Rigorous? Yes — take every lock before <code>r(P)</code> and release nothing until after <code>C</code>. The labels stack; they are not mutually exclusive boxes. Exam questions often hide this by offering only one label as an option.</p></div>
 </section><section class="sheet chapter" id="l12"><span class="kicker">Lesson 12</span><h2>What each variation actually guarantees</h2><p class="src">Week 9 Part II · slides 22–25 and summary slide 13</p>
 <p class="lead">Same serializability guarantee for all four — the differences are in recoverability properties and deadlock.</p>
 <table class="t center"><tr><th>Variant</th><th>Serializable?</th><th>Recoverable / Cascadeless / Strict guaranteed?</th><th>Deadlock-free?</th></tr>
@@ -283,6 +735,29 @@ write_item(Y); unlock(Y);</pre></div>
 <h3>Why Conservative is deadlock-free</h3>
 <p>Deadlock needs a transaction that holds some items while waiting for others. A conservative transaction holds <i>nothing</i> while it waits for its full lock set — it has not started executing. With no hold-and-wait, no cycle can form. The price: the transaction's read-set and write-set must be known in advance.</p>
 <div class="box key"><span class="tag">Most practical variant</span><p>The lecture's verdict: <b>Strict 2PL</b> — serializable, recoverable, cascadeless and strict, even though it is not deadlock-free. It is the variant real systems lean on, paired with deadlock handling from Lessons 17–25.</p></div>
+
+<h3>Deepening the idea: watch a dirty read live or die</h3>
+<p>Guarantees sound abstract until you watch one value travel. Let <code>Bal = 500</code>. T5 debits 200 (Bal → 300) but has not committed. T6 wants to read Bal and add a 10% bonus based on what it sees. Under Basic 2PL, T5 may unlock Bal <i>before</i> committing, so T6 can read the uncommitted 300, compute a bonus of 30, and even commit — then T5 aborts and the 300 never officially existed. Under Strict 2PL the exclusive lock fences T6 out until T5's fate is known. The table runs both worlds side by side.</p>
+<table class="t">
+<tr><th>Step</th><th>Basic 2PL world</th><th>Strict 2PL world</th><th>Bal seen by T6</th></tr>
+<tr><td>1</td><td><code>X5(Bal); r5(Bal)=500; w5(Bal)=300</code></td><td>Same</td><td>—</td></tr>
+<tr><td>2</td><td><code>U5(Bal)</code> before C5 — allowed</td><td><code>U5(Bal)</code> forbidden until C5/A5</td><td>—</td></tr>
+<tr><td>3</td><td><code>S6(Bal); r6(Bal)=300</code> ← dirty read</td><td><code>S6(Bal)</code> requested → <b>waits</b></td><td>300 (uncommitted) vs —</td></tr>
+<tr><td>4</td><td><code>w6(Bonus)=30; C6</code> — committed on dirty data</td><td>T6 still waiting; nothing read yet</td><td>Bonus locked in vs none</td></tr>
+<tr><td>5</td><td><code>A5</code> — Bal reverts to 500; T6's 30 is orphaned</td><td><code>A5; U5(Bal)</code> — fence opens, Bal = 500</td><td>500 (too late) vs 500</td></tr>
+<tr><td>6</td><td>Schedule is <b>not recoverable</b> (C6 before A5)</td><td><code>S6(Bal); r6(Bal)=500; w6(Bonus)=50; C6</code></td><td>30 (wrong) vs 50 (right)</td></tr>
+</table>
+<p>Takeaway: Basic 2PL protects the <i>order</i> of accesses, but only Strict/Rigorous protect the <i>visibility</i> of uncommitted values — and visibility is what recoverable, cascadeless and strict schedules are about.</p>
+<figure class="figure"><svg viewBox="0 0 640 200" role="img" aria-label="Commit fence under strict 2PL">
+<rect x="30" y="60" width="180" height="80" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="120" y="95" text-anchor="middle" font-weight="700">T5 writes Bal</text><text x="120" y="120" text-anchor="middle" font-size="13">X(Bal) held · 500 → 300</text>
+<rect x="240" y="40" width="26" height="120" rx="6" fill="#b8322a"/><text x="253" y="180" text-anchor="middle" font-size="13" font-weight="700">C / A fence</text>
+<rect x="300" y="60" width="180" height="80" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="390" y="95" text-anchor="middle" font-weight="700">T6 reads Bal</text><text x="390" y="120" text-anchor="middle" font-size="13">only after the fence</text>
+<rect x="505" y="60" width="110" height="80" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="560" y="95" text-anchor="middle" font-weight="700">Bonus</text><text x="560" y="120" text-anchor="middle" font-size="13">50, not 30</text>
+<path d="M215 100 H238" stroke="#1d1b26" stroke-width="2"/><path d="M270 100 H298" stroke="#1d1b26" stroke-width="2"/><path d="M483 100 H503" stroke="#1d1b26" stroke-width="2"/>
+<text x="320" y="25" text-anchor="middle" font-size="13">Strict: no S or X on Bal crosses the fence early</text>
+</svg>
+<figcaption>Under Strict 2PL the writer's commit/abort acts as a fence: every later conflicting access on Bal must wait on the far side of it.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p><b>Key idea:</b> Conservative 2PL fails this same test for the same reason Basic does — it disciplines when locks are <i>taken</i>, not when they are <i>released</i> relative to commit. Deadlock-freedom and recoverability are separate prizes; no single variant wins both except by combining rules.</p></div>
 </section><section class="sheet chapter" id="l13"><span class="kicker">Lesson 13</span><h2>Exercise walkthrough: classify TL1, TL2, TL3</h2><p class="src">Week 9 Part II · slides 26 and 3 (exercise + solutions)</p>
 <p class="lead">One base transaction, three lockings. The exam skill is checking four questions in a fixed order.</p>
 <p>Base transaction: <code>T: r(x); r(y); w(x); r(z); w(z); C</code>. For each locking, ask: (1) Are all locks before the first unlock? (2) Are all locks before the first operation? (3) Are X-locks released only at/after commit? (4) Are <i>all</i> locks released only at/after commit?</p>
@@ -304,6 +779,32 @@ write_item(Y); unlock(Y);</pre></div>
 <li><code>r(x)</code> precedes S(y) → <b>not Conservative</b>.</li></ul>
 <p><b>Verdict: Rigorous + Strict + Basic.</b></p>
 <div class="box lecture"><span class="tag">Exam pattern</span><p>Notice the hierarchy in action: Rigorous ⇒ Strict ⇒ Basic, always. Conservative is checked independently. State every label that applies, not just the strongest one.</p></div>
+
+<h3>Deepening the idea: two borderline lockings to classify</h3>
+<p>TL1–TL3 were clean cases. Exams prefer borderlines, so classify two new lockings of <code>T: r(m); w(m); r(n); C</code> where the write to m needs an <i>upgrade</i> from S(m) to X(m). Remember: an upgrade is still a lock operation, so it must occur before the first unlock to keep Basic 2PL. Work through the four questions in order for each locking — the table does exactly that, one row per question.</p>
+<table class="t">
+<tr><th>Question (in order)</th><th>TL4: <code>S(m); r(m); X(m); w(m); S(n); r(n); U(m); U(n); C</code></th><th>TL5: <code>S(m); S(n); r(m); r(n); U(n); X(m); w(m); C; U(m)</code></th></tr>
+<tr><td>1. All locks (incl. upgrade) before first U?</td><td><span class="pill ok">Yes</span> — X(m) and S(n) precede U(m)</td><td><span class="pill no">No</span> — U(n) precedes X(m) upgrade</td></tr>
+<tr><td>2. All locks before first operation?</td><td><span class="pill no">No</span> — r(m) before X(m), S(n)</td><td><span class="pill no">No</span> — upgrade after reads</td></tr>
+<tr><td>3. X-unlocks only at/after C?</td><td><span class="pill no">No</span> — U(m) before C</td><td><span class="pill ok">Yes</span> — U(m) after C</td></tr>
+<tr><td>4. All unlocks only at/after C?</td><td><span class="pill no">No</span></td><td><span class="pill no">No</span> — U(n) before C</td></tr>
+<tr><td><b>Verdict</b></td><td><b>Basic only</b></td><td><b>Not 2PL at all</b> (fails Q1, so no labels apply)</td></tr>
+</table>
+<p>Takeaway: TL5 is the classic trap — its X-unlock politely waits for commit, but the early <code>U(n)</code> before the upgrade already broke 2PL, so it earns no 2PL label whatsoever.</p>
+<figure class="figure"><svg viewBox="0 0 640 230" role="img" aria-label="Four-question classification flowchart">
+<rect x="170" y="10" width="300" height="34" rx="9" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="320" y="32" text-anchor="middle" font-weight="700" font-size="13">Q1 locks before first U? → Basic</text>
+<path d="M320 44 V60" stroke="#1d1b26" stroke-width="2"/>
+<rect x="170" y="62" width="300" height="34" rx="9" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="320" y="84" text-anchor="middle" font-weight="700" font-size="13">Q2 locks before first op? → Conservative</text>
+<path d="M320 96 V112" stroke="#1d1b26" stroke-width="2"/>
+<rect x="170" y="114" width="300" height="34" rx="9" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="320" y="136" text-anchor="middle" font-weight="700" font-size="13">Q3 U(X) after C/A? → Strict</text>
+<path d="M320 148 V164" stroke="#1d1b26" stroke-width="2"/>
+<rect x="170" y="166" width="300" height="34" rx="9" fill="#ece5fa" stroke="#6a3fb5" stroke-width="2"/><text x="320" y="188" text-anchor="middle" font-weight="700" font-size="13">Q4 all U after C/A? → Rigorous</text>
+<rect x="30" y="62" width="120" height="34" rx="9" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="90" y="84" text-anchor="middle" font-weight="700" font-size="13">No at Q1 → stop</text>
+<path d="M170 79 H152" stroke="#b8322a" stroke-width="2"/>
+<text x="320" y="220" text-anchor="middle" font-size="13">Answer all four · list every label that holds · upgrades count as locks</text>
+</svg>
+<figcaption>The fixed four-question drill: Q1 is a gate — fail it and the transaction is not 2PL at all, however tidy its later unlocks look.</figcaption></figure>
+<div class="box lecture"><span class="tag">Exam pattern</span><p><b>Exam pattern:</b> markers love an S→X upgrade placed after a innocent-looking <code>U(n)</code>. Circle every unlock, then check whether <i>any</i> lock or upgrade appears to its right. One such pair ends the classification immediately.</p></div>
 </section><section class="sheet chapter" id="l14"><span class="kicker">Lesson 14</span><h2>From transaction type to schedule type: take the intersection</h2><p class="src">Week 9 Part II · slide 16</p>
 <p class="lead">A schedule is only as strong as its weakest transaction. Classify each transaction, then intersect the label sets.</p>
 <p>Transactions: <code>T1: r(x); r(y); w(x); C</code> and <code>T2: r(y); r(z); w(z); C</code>.</p>
@@ -322,6 +823,27 @@ write_item(Y); unlock(Y);</pre></div>
 <li>Intersection: <b>{Basic, Strict}</b>.</li>
 </ul>
 <div class="box watch"><span class="tag">Watch it!</span><p>One early unlock by <i>one</i> transaction demotes the whole schedule. When classifying, scan each transaction's unlocks against its own commit — never against another transaction's commit.</p></div>
+
+<h3>Deepening the idea: a three-transaction schedule</h3>
+<p>With two transactions the intersection rule feels trivial; with three, one weak transaction quietly demotes everyone. Consider T7: <code>r(a); w(a); C</code>, T8: <code>r(b); w(b); C</code>, and T9: <code>r(a); r(b); C</code> (a read-only summary). Schedule S3 below interleaves them so that T7 is Rigorous, T9 is Strict-but-not-Rigorous, and T8 is merely Basic. Classify each transaction on its own commit first — then intersect. Notice that a single early unlock by T8 drags the whole schedule down to Basic.</p>
+<div class="strip"><span class="op">X7(a)</span><span class="op">r7(a)</span><span class="op">X8(b)</span><span class="op">r8(b)</span><span class="op">S9(a)</span><span class="op">S9(b)</span><span class="op">r9(a)</span><span class="op">r9(b)</span><span class="op">U9(a)</span><span class="op">U9(b)</span><span class="op">w7(a)</span><span class="op">C7</span><span class="op">U7(a)</span><span class="op">w8(b)</span><span class="op">U8(b)</span><span class="op">C8</span><span class="op">C9</span></div>
+<table class="t">
+<tr><th>Transaction</th><th>Unlocks vs its own C</th><th>Label set</th></tr>
+<tr><td>T7</td><td><code>U7(a)</code> after <code>C7</code>; no early unlocks</td><td>{Basic, Strict, Rigorous}</td></tr>
+<tr><td>T8</td><td><code>U8(b)</code> <i>before</i> <code>C8</code>, so Strict fails</td><td>{Basic} only</td></tr>
+<tr><td>T9</td><td><code>U9(a), U9(b)</code> before <code>C9</code>; shared-only, so Strict holds vacuously (no X-locks) but Rigorous fails</td><td>{Basic, Strict}</td></tr>
+<tr><td><b>Schedule S3 = intersection</b></td><td>{B,S,R} ∩ {B} ∩ {B,S}</td><td><b>{Basic}</b></td></tr>
+</table>
+<p>Takeaway: a schedule inherits only the labels <i>every</i> transaction holds, so the single earliest unlock in the whole schedule sets the ceiling for all.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Intersection of transaction label sets">
+<circle cx="240" cy="100" r="78" fill="#e3ecfa" fill-opacity="0.7" stroke="#2459a8" stroke-width="2"/><text x="185" y="62" font-weight="700" fill="#2459a8">T7 {B,S,R}</text>
+<circle cx="400" cy="100" r="78" fill="#e0f3e8" fill-opacity="0.7" stroke="#1f7a4d" stroke-width="2"/><text x="400" y="62" font-weight="700" fill="#1f7a4d">T8 {B}</text>
+<circle cx="320" cy="135" r="78" fill="#fff1d1" fill-opacity="0.7" stroke="#b5770c" stroke-width="2"/><text x="320" y="200" text-anchor="middle" font-weight="700" fill="#b5770c">T9 {B,S}</text>
+<rect x="285" y="92" width="70" height="30" rx="8" fill="#fff" stroke="#1d1b26" stroke-width="2"/><text x="320" y="112" text-anchor="middle" font-weight="700">B only</text>
+<text x="320" y="25" text-anchor="middle" font-size="13">Schedule type = labels present in every circle</text>
+</svg>
+<figcaption>Three overlapping label sets: only Basic survives in the middle, so schedule S3 is Basic 2PL even though T7 alone is Rigorous.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch it!</span><p><b>Watch out:</b> a read-only transaction can still satisfy Strict vacuously (it has no X-locks to release early) yet fail Rigorous with one early <code>U</code>. And always compare unlocks against <i>that transaction's own</i> commit — in S3, T9 commits last, which tempts you to judge T8's unlock against C9. Don't.</p></div>
 </section><section class="sheet chapter" id="l15"><span class="kicker">Lesson 15</span><h2>How 2PL prevents the four problems — Basic vs Strict/Rigorous</h2><p class="src">Week 9 Part II · slide 17</p>
 <p class="lead">Start: <code>X = 80, Y = 20</code>, with <code>N = 5</code> and <code>M = 4</code>. T1 moves N from X to Y; T2 adds M to X.</p>
 <h3>Without 2PL</h3>
@@ -336,6 +858,27 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>Dirty read</td><td><span class="pill no">Possible</span></td><td><span class="pill ok">Prevented</span></td></tr>
 <tr><td>Incorrect summary</td><td><span class="pill no">Possible</span></td><td><span class="pill ok">Prevented</span></td></tr></table>
 <div class="box key"><span class="tag">One-line summary</span><p>The stronger the variant, the more problems die. Basic 2PL fixes <i>ordering</i>; Strict/Rigorous additionally fix <i>visibility of uncommitted data</i>.</p></div>
+
+<h3>Deepening the idea: a summary that mixes two moments</h3>
+<p>Use new values: <code>X = 200, Y = 50</code> (total 250). T10 moves 30 from X to Y (X → 170, Y → 80; total still 250). T11 is a reporting transaction that reads X then Y and prints their sum. If T11 reads X <i>after</i> T10's write but Y <i>before</i> it, the sum is 170 + 50 = 220 — a total that never existed at any instant. Basic 2PL with early unlocks still permits that mix; Strict 2PL forbids it, because T11 cannot touch either item until T10 commits. The table shows the incorrect summary forming under Basic, then being blocked under Strict.</p>
+<table class="t">
+<tr><th>Step</th><th>Basic 2PL run (summary breaks)</th><th>Strict 2PL run (summary safe)</th><th>Sum seen</th></tr>
+<tr><td>1</td><td><code>X10(X); r10(X)=200; w10(X)=170; U10(X)</code> before C10</td><td><code>X10(X); w10(X)=170</code>; U10(X) held</td><td>—</td></tr>
+<tr><td>2</td><td><code>S11(X); r11(X)=170</code> ← uncommitted value</td><td><code>S11(X)</code> → <b>waits</b></td><td>170 (dirty) vs —</td></tr>
+<tr><td>3</td><td><code>S11(Y); r11(Y)=50</code> ← pre-move value</td><td>T11 still waiting; T10 does <code>w10(Y)=80; C10; U10(X); U10(Y)</code></td><td>50 vs —</td></tr>
+<tr><td>4</td><td><code>print 170 + 50 = 220</code> ✗</td><td><code>r11(X)=170; r11(Y)=80; print 250</code> ✓</td><td><b>220</b> vs <b>250</b></td></tr>
+<tr><td>5</td><td>If T10 now aborts, X reverts to 200 — report is doubly wrong</td><td>Abort case: T11 reads 200 + 50 = 250 instead — still a real moment</td><td>—</td></tr>
+</table>
+<p>Takeaway: incorrect summary is really dirty read plus timing — Strict 2PL kills both at once by making the reporter wait for a single, committed snapshot.</p>
+<figure class="figure"><svg viewBox="0 0 640 200" role="img" aria-label="Visibility window for uncommitted data">
+<line x1="40" y1="150" x2="610" y2="150" stroke="#1d1b26" stroke-width="2"/><text x="40" y="170" font-size="12">time →</text>
+<rect x="60" y="55" width="220" height="38" rx="8" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="170" y="79" text-anchor="middle" font-weight="700" font-size="13">Basic: X visible after U, before C</text>
+<rect x="330" y="55" width="220" height="38" rx="8" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="440" y="79" text-anchor="middle" font-weight="700" font-size="13">Strict: visible only after C</text>
+<rect x="60" y="105" width="490" height="26" rx="7" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="305" y="123" text-anchor="middle" font-size="13">T10 holds X(X) ········ U10(X) ········ C10 — the gap is the danger window</text>
+<text x="320" y="30" text-anchor="middle" font-size="13">The unlock-to-commit gap is where dirty reads and bad summaries live</text>
+</svg>
+<figcaption>Basic 2PL leaves a visibility window between unlock and commit; Strict 2PL closes that window to zero by holding X-locks until commit/abort.</figcaption></figure>
+<div class="box key"><span class="tag">One-line summary</span><p><b>Remember:</b> lost update and unrepeatable read die under <i>any</i> 2PL variant because one lock serialises access to each item. Dirty read and incorrect summary need the extra Strict/Rigorous fence — if a question shows an unlock before commit, those two problems are still alive.</p></div>
 </section><section class="sheet chapter" id="l16"><span class="kicker">Lesson 16</span><h2>2PL scorecard: pros and cons</h2><p class="src">Week 9 Part II · slide 18</p>
 <div class="grid2">
 <div class="card"><h4 class="c-green">What 2PL buys you</h4><ul>
@@ -352,6 +895,30 @@ write_item(Y); unlock(Y);</pre></div>
 <li>Conservative 2PL additionally needs read/write sets known in advance</li></ul></div>
 </div>
 <p>The rest of Part II is the engineering response to those two cons: detect deadlock when it happens, resolve it by choosing a victim, prevent it where possible — and make sure the cure does not starve anyone.</p>
+
+<h3>Deepening the idea: pricing the safety in waiting steps</h3>
+<p>The scorecard lists costs in words; here they are in numbers. Three transactions each need items P and Q: T12 writes both, T13 writes both, T14 only reads both. Without any locking all three could interleave freely (and corrupt each other). Under Strict 2PL, writers must queue: T12 holds X(P) and X(Q) to commit, T13 waits for both, and reader T14 — despite being harmless — also waits behind the writers' exclusive locks. The table counts who waits at each step, so you can see the concurrency tax concretely.</p>
+<table class="t">
+<tr><th>Step</th><th>Event</th><th>Running</th><th>Waiting</th><th>Why</th></tr>
+<tr><td>1</td><td><code>X12(P); X12(Q); w12(P); w12(Q)</code></td><td>T12</td><td>—</td><td>First writer takes both X-locks</td></tr>
+<tr><td>2</td><td><code>X13(P)</code> requested → waits; <code>S14(P)</code> requested → waits</td><td>T12</td><td>T13, T14</td><td>X conflicts with X and with S</td></tr>
+<tr><td>3</td><td><code>C12; U12(P); U12(Q)</code></td><td>—</td><td>T13, T14</td><td>Strict: release only at commit</td></tr>
+<tr><td>4</td><td><code>X13(P); X13(Q); w13(P); w13(Q)</code> granted</td><td>T13</td><td>T14</td><td>Writer queued ahead of reader</td></tr>
+<tr><td>5</td><td><code>C13; U13(P); U13(Q)</code></td><td>—</td><td>T14</td><td>Second writer finishes</td></tr>
+<tr><td>6</td><td><code>S14(P); S14(Q); r14(P); r14(Q); C14</code></td><td>T14</td><td>—</td><td>Reader finally runs — 4 steps late</td></tr>
+</table>
+<p>Takeaway: 2PL's tax is visible as idle waiting — T14 did nothing dangerous yet waited through two full write transactions, which is the price of a guaranteed serializable, strict schedule.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Concurrency cost of strict 2PL">
+<rect x="40" y="35" width="170" height="42" rx="9" fill="#2459a8"/><text x="125" y="61" text-anchor="middle" fill="#fff" font-weight="700">T12 writes</text>
+<rect x="220" y="35" width="170" height="42" rx="9" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="305" y="61" text-anchor="middle" font-weight="700">T13 waits</text>
+<rect x="400" y="35" width="170" height="42" rx="9" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="485" y="61" text-anchor="middle" font-weight="700">T14 waits</text>
+<rect x="220" y="90" width="170" height="42" rx="9" fill="#1f7a4d"/><text x="305" y="116" text-anchor="middle" fill="#fff" font-weight="700">T13 writes</text>
+<rect x="400" y="90" width="170" height="42" rx="9" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="485" y="116" text-anchor="middle" font-weight="700">T14 waits</text>
+<rect x="400" y="145" width="170" height="42" rx="9" fill="#0f766e"/><text x="485" y="171" text-anchor="middle" fill="#fff" font-weight="700">T14 reads</text>
+<text x="320" y="20" text-anchor="middle" font-size="13">Strict 2PL serialises writers — and readers queue behind them</text>
+</svg>
+<figcaption>Each column is one transaction over time: solid blocks are running, pale blocks are waiting. Only one transaction runs at a time on items P and Q.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p><b>Brain check:</b> would Rigorous 2PL make T14 wait even longer here? No — T14 is the reader, and Rigorous only delays <i>its own</i> unlocks. The extra Rigorous cost appears when a <i>reader</i> runs first and blocks a writer with a shared lock held to commit. Same protocol, different victim — always ask who holds what.</p></div>
 </section><section class="sheet chapter" id="l17"><span class="kicker">Lesson 17</span><h2>Deadlock: detection with wait-for graphs and timeouts</h2><p class="src">Week 9 Part II · slides 19–21</p>
 <p class="lead">Deadlock is circular waiting: every transaction in a set is waiting for an item locked by another transaction in the same set. Nobody can move, ever, without outside help.</p>
 <h3>Detection method 1: the wait-for graph</h3>
@@ -372,6 +939,30 @@ write_item(Y); unlock(Y);</pre></div>
 <h3>Detection method 2: timeout</h3>
 <p>Simpler and cruder: if a transaction waits longer than a system-defined threshold, assume it is deadlocked and abort it. No graph maintenance — but slow-but-innocent transactions can be aborted by mistake.</p>
 <div class="box watch"><span class="tag">Watch it!</span><p>Detection answers 'is there a deadlock now?' It does not fix anything by itself. Fixing it means choosing a victim — next lesson — and every victim choice risks starvation if the same transaction keeps being chosen.</p></div>
+
+<h3>Deepening the idea: a chain that is fine, a cycle that is not</h3>
+<p>Four transactions, four items. T15 holds X(a) and waits for X(b). T16 holds X(b) and waits for X(c). T17 holds X(c) and waits for X(d). T18 holds X(d) and waits for X(b). At first glance everyone is waiting, so it <i>looks</i> like deadlock — but the wait-for graph tells the truth: T15 → T16 → T17 → T18 → T16 contains the cycle T16 → T17 → T18 → T16, while T15 merely feeds into it. Detection must find the cycle, not just count waiters. The table lists holds/waits first; the graph below draws the edges.</p>
+<table class="t">
+<tr><th>Transaction</th><th>Holds</th><th>Requests (waits for)</th><th>Edge</th></tr>
+<tr><td>T15</td><td><code>X(a)</code></td><td><code>X(b)</code> held by T16</td><td>T15 → T16</td></tr>
+<tr><td>T16</td><td><code>X(b)</code></td><td><code>X(c)</code> held by T17</td><td>T16 → T17</td></tr>
+<tr><td>T17</td><td><code>X(c)</code></td><td><code>X(d)</code> held by T18</td><td>T17 → T18</td></tr>
+<tr><td>T18</td><td><code>X(d)</code></td><td><code>X(b)</code> held by T16</td><td>T18 → T16 ⟲ closes cycle</td></tr>
+</table>
+<p>Takeaway: deadlock is the cycle T16 → T17 → T18 → T16; T15 is blocked but not deadlocked, and freeing any one cycle member unblocks the whole chain.</p>
+<figure class="figure"><svg viewBox="0 0 640 250" role="img" aria-label="Wait-for graph with cycle and feeder chain">
+<circle cx="90" cy="120" r="34" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="90" y="126" text-anchor="middle" font-weight="700">T15</text>
+<circle cx="270" cy="60" r="34" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="270" y="66" text-anchor="middle" font-weight="700">T16</text>
+<circle cx="470" cy="60" r="34" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="470" y="66" text-anchor="middle" font-weight="700">T17</text>
+<circle cx="370" cy="185" r="34" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="370" y="191" text-anchor="middle" font-weight="700">T18</text>
+<path d="M122 105 L232 72" stroke="#2459a8" stroke-width="2"/><text x="150" y="75" font-size="13" fill="#2459a8">waits for b</text>
+<path d="M304 60 H432" stroke="#b8322a" stroke-width="2"/><text x="368" y="50" text-anchor="middle" font-size="13" fill="#b8322a">waits for c</text>
+<path d="M455 92 L395 155" stroke="#b8322a" stroke-width="2"/><text x="450" y="140" font-size="13" fill="#b8322a">waits for d</text>
+<path d="M340 160 L290 98" stroke="#b8322a" stroke-width="2"/><text x="270" y="150" font-size="13" fill="#b8322a">waits for b</text>
+<text x="320" y="235" text-anchor="middle" font-size="13">Red cycle T16 → T17 → T18 → T16 = deadlock · blue T15 only feeds in</text>
+</svg>
+<figcaption>Wait-for graph: follow each arrow from waiter to holder. The red triangle is a cycle (deadlock); T15 points into the cycle but is not part of it.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch it!</span><p><b>Watch out:</b> a timeout detector would abort <i>someone</i> here without knowing who is in the cycle — possibly T15, which is innocent, leaving the real cycle untouched. Graph detection is precise but costs bookkeeping; timeouts are cheap but can shoot the wrong transaction. Systems choose based on how expensive aborts are.</p></div>
 </section><section class="sheet chapter" id="l18"><span class="kicker">Lesson 18</span><h2>Deadlock resolution: choosing the victim</h2><p class="src">Week 9 Part II · slide 21</p>
 <p class="lead">Once a deadlock is detected, somebody has to lose. Victim selection is choosing <i>who</i> — so the system loses the least work.</p>
 <ul>
@@ -381,6 +972,25 @@ write_item(Y); unlock(Y);</pre></div>
 </ul>
 <p>The victim is aborted and its locks are released, which breaks the cycle and lets the survivors proceed. The victim typically restarts later and tries again.</p>
 <div class="box brain"><span class="tag">Brain power</span><p>What if the restarted victim deadlocks again, is chosen again, restarts again… and never once commits? The lecture gives that loop its own name — <b>starvation</b> — and its own lesson next.</p></div>
+
+<h3>Deepening the idea: three candidates, one cheapest victim</h3>
+<p>Suppose detection finds the cycle T19 → T20 → T21 → T19. All three <i>could</i> be aborted to break it, but the costs differ wildly. T19 started 40 seconds ago and has written 120 rows. T20 started 8 seconds ago and has written 5 rows. T21 started 25 seconds ago, wrote 60 rows, but already aborted twice earlier today. The lecture's rules — avoid old transactions, avoid heavy updaters, prefer the young — point at T20, yet T21's abort history argues for protecting it next time. The table lays out the evidence the lock manager would weigh.</p>
+<table class="t">
+<tr><th>Candidate</th><th>Age</th><th>Updates so far</th><th>Prior aborts</th><th>Cost of aborting</th><th>Verdict</th></tr>
+<tr><td>T19</td><td>40 s (oldest)</td><td>120 rows</td><td>0</td><td>High — most rollback work</td><td><span class="pill no">Protect</span></td></tr>
+<tr><td>T20</td><td>8 s (youngest)</td><td>5 rows</td><td>0</td><td>Low — little to undo</td><td><span class="pill ok">Victim ✓</span></td></tr>
+<tr><td>T21</td><td>25 s</td><td>60 rows</td><td>2</td><td>Medium — but starvation risk</td><td><span class="pill na">Spare this time</span></td></tr>
+</table>
+<p>Takeaway: abort T20 — it is youngest with the fewest updates — then let T19 and T21 finish, and boost T20's priority on restart so it is not chosen again.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Victim selection cost comparison">
+<text x="40" y="35" font-weight="700">Rollback cost (updates to undo)</text>
+<rect x="40" y="50" width="480" height="30" rx="7" fill="#b8322a"/><text x="530" y="70" font-weight="700">T19 · 120</text>
+<rect x="40" y="92" width="240" height="30" rx="7" fill="#b5770c"/><text x="290" y="112" font-weight="700">T21 · 60</text>
+<rect x="40" y="134" width="60" height="30" rx="7" fill="#1f7a4d"/><text x="110" y="154" font-weight="700">T20 · 5 — cheapest victim</text>
+<text x="40" y="195" font-size="13">Shorter bar = less work thrown away = better victim (age breaks ties)</text>
+</svg>
+<figcaption>Victim choice as a cost comparison: T20's five updates are far cheaper to undo than T19's 120, so T20 is aborted and restarted.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p><b>Brain check:</b> what if T20 restarts, deadlocks again, and — still youngest — is chosen again, forever? Pure youth-based selection manufactures starvation. That is why real victim selection mixes cost with memory: count prior aborts, and raise a restarted transaction's priority (or keep its original timestamp) so each retry is harder to kill than the last.</p></div>
 </section><section class="sheet chapter" id="l19"><span class="kicker">Lesson 19</span><h2>Starvation: when a transaction never gets its turn</h2><p class="src">Week 9 Part II · slides 21–22 and 30</p>
 <p class="lead">Starvation is not being blocked once — it is being passed over forever.</p>
 <h3>Two causes</h3>
@@ -394,6 +1004,26 @@ write_item(Y); unlock(Y);</pre></div>
 <li><b>Boost the unlucky:</b> give higher priority to transactions that were previously aborted, so each retry is more likely to succeed than the last.</li>
 </ul>
 <p>Keep starvation in mind while judging prevention schemes: a scheme that prevents every deadlock by aborting aggressively (no-wait, Lesson 24) can manufacture starvation instead. The lecture's closing question — which of the five prevention schemes avoid starvation? — is answered in Lesson 26.</p>
+
+<h3>Worked example: the report transaction that never runs</h3>
+<p>Consider a long reporting transaction <code>T9</code> that needs an exclusive lock on item <code>LEDGER</code> to total a month of entries. Short point-of-sale transactions <code>T10</code>, <code>T11</code>, <code>T12</code> keep arriving, each needing only a brief shared lock on the same item. Watch what happens when the lock manager always serves the newest compatible request first instead of honouring arrival order — <code>T9</code> is never in deadlock, yet it never finishes either.</p>
+<table class="t"><tr><th>Round</th><th>Waiting queue for LEDGER</th><th>Who gets the lock</th><th>T9 waiting time</th><th>Why</th></tr>
+<tr><td>1</td><td>T9 (X) arrives first, then T10 (S)</td><td>T10 (S)</td><td>1 unit</td><td>S is compatible with current holders; X must wait for all S to clear</td></tr>
+<tr><td>2</td><td>T9 (X), T11 (S) arrives</td><td>T11 (S)</td><td>2 units</td><td>New S request jumps ahead of the waiting X request</td></tr>
+<tr><td>3</td><td>T9 (X), T12 (S) arrives</td><td>T12 (S)</td><td>3 units</td><td>Same bypass repeats — T9's queue position never improves</td></tr>
+<tr><td>4</td><td>T9 (X), T13 (S) arrives</td><td>T13 (S)</td><td>4 units</td><td>As long as readers keep arriving, the writer waits forever</td></tr>
+<tr><td>With FCFS</td><td>T9 (X) is head of queue</td><td>T9 (X) next</td><td>Bounded</td><td>No later S may overtake; waiting time ≤ time for current holders to finish</td></tr></table>
+<p><b>Takeaway:</b> starvation needs no cycle at all — an unfair queue alone can postpone a transaction indefinitely, which is why fairness is a separate requirement from deadlock-freedom.</p>
+<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Unfair queue bypassing a waiting writer">
+<defs><marker id="s19" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#b8322a"/></marker></defs>
+<rect x="30" y="55" width="110" height="56" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="85" y="80" text-anchor="middle" font-weight="700">T9 wants X</text><text x="85" y="98" text-anchor="middle" font-size="12">waiting longest</text>
+<rect x="220" y="20" width="100" height="44" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="270" y="47" text-anchor="middle" font-weight="700">T10 · S</text>
+<rect x="220" y="110" width="100" height="44" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="270" y="137" text-anchor="middle" font-weight="700">T11 · S</text>
+<rect x="440" y="55" width="130" height="56" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="505" y="80" text-anchor="middle" font-weight="700">LEDGER</text><text x="505" y="98" text-anchor="middle" font-size="12">readers served</text>
+<path d="M320 42 H435" stroke="#b8322a" stroke-width="2" marker-end="url(#s19)"/><path d="M320 132 H435" stroke="#b8322a" stroke-width="2" marker-end="url(#s19)"/>
+<text x="85" y="145" text-anchor="middle" font-size="12" fill="#b8322a" font-weight="700">bypassed every round</text></svg>
+<figcaption>Reader-preference without fairness: each new shared request leapfrogs the waiting exclusive request.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out</span><p>Do not confuse <b>blocked</b> with <b>starved</b>. A blocked transaction waits for a specific holder to finish — a bounded wait. A starved transaction has no such bound: new arrivals or repeated victim selection can extend its wait without limit. In exam answers, name the mechanism (unfair queue <i>or</i> repeated victim choice) — "it waits a long time" earns no marks.</p></div>
 </section><section class="sheet chapter" id="l20"><span class="kicker">Lesson 20</span><h2>Deadlock prevention: the map of five schemes</h2><p class="src">Week 9 Part II · slides 19, 22–29</p>
 <p class="lead">Prevention means deadlock can never form, rather than detecting it afterwards. The lecture presents five schemes plus conservative 2PL.</p>
 <table class="t"><tr><th>Scheme</th><th>Core idea</th><th>Lesson</th></tr>
@@ -404,6 +1034,26 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>No-wait</td><td>Never wait: abort immediately if a lock is unavailable.</td><td>24</td></tr>
 <tr><td>Cautious-wait</td><td>Wait only if the holder is not itself blocked.</td><td>25</td></tr></table>
 <p>For the timestamp schemes, smaller timestamp = older transaction. Victims restart later <b>with the same timestamp</b> — that detail is what stops a restarted transaction from becoming eternally "young" and starving.</p>
+
+<h3>One conflict, five different fates</h3>
+<p>Take a single concrete conflict and run it through every scheme. Transaction <code>T1</code> with <code>TS(T1)=2</code> holds an exclusive lock on item <code>Q</code> and is actively running (not blocked). Transaction <code>T2</code> with <code>TS(T2)=6</code> now requests <code>X(Q)</code>. Nothing else is happening. The table shows how each prevention scheme resolves exactly this one request — notice that the schemes disagree about <i>who pays</i>, even though all of them keep deadlock impossible.</p>
+<table class="t"><tr><th>Scheme</th><th>Rule applied to T2 → Q (held by T1)</th><th>Outcome for T2</th><th>Outcome for T1</th><th>What it costs</th></tr>
+<tr><td>Data-item ordering</td><td>Order decides: if Q is next in global order for T2, it may queue; timestamps ignored</td><td><span class="pill na">Waits</span></td><td>Unaffected</td><td>Waiting time; needs a known access order</td></tr>
+<tr><td>Wait-die</td><td>Requester T2 (TS 6) is younger than holder T1 (TS 2) → younger dies</td><td><span class="pill no">Aborts, restarts with TS 6</span></td><td>Unaffected</td><td>T2's work so far is wasted</td></tr>
+<tr><td>Wound-wait</td><td>Requester T2 is younger than holder T1 → younger waits</td><td><span class="pill na">Waits</span></td><td>Unaffected</td><td>Waiting time only; no work lost</td></tr>
+<tr><td>No-wait</td><td>Lock unavailable → abort immediately, no questions asked</td><td><span class="pill no">Aborts at once</span></td><td>Unaffected</td><td>Abort even though waiting was safe</td></tr>
+<tr><td>Cautious-wait</td><td>Holder T1 is not blocked → waiting is allowed</td><td><span class="pill na">Waits</span></td><td>Unaffected</td><td>Waiting time; aborts only if holder blocks</td></tr></table>
+<p><b>Takeaway:</b> on this harmless conflict, three schemes simply let T2 wait while wait-die and no-wait abort it — prevention schemes differ less in safety than in how much useful work they throw away.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Five prevention schemes branching from one conflict">
+<rect x="240" y="12" width="160" height="44" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="320" y="32" text-anchor="middle" font-weight="700">T2 requests X(Q)</text><text x="320" y="49" text-anchor="middle" font-size="12">held by T1 · TS 2 vs 6</text>
+<path d="M320 56 V78 M70 78 H570 M70 78 V100 M195 78 V100 M320 78 V100 M445 78 V100 M570 78 V100" stroke="#2459a8" stroke-width="2" fill="none"/>
+<rect x="15" y="100" width="110" height="58" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="70" y="123" text-anchor="middle" font-weight="700" font-size="12">Ordering</text><text x="70" y="141" text-anchor="middle" font-size="12">waits</text>
+<rect x="140" y="100" width="110" height="58" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="195" y="123" text-anchor="middle" font-weight="700" font-size="12">Wait-die</text><text x="195" y="141" text-anchor="middle" font-size="12">T2 dies</text>
+<rect x="265" y="100" width="110" height="58" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="320" y="123" text-anchor="middle" font-weight="700" font-size="12">Wound-wait</text><text x="320" y="141" text-anchor="middle" font-size="12">waits</text>
+<rect x="390" y="100" width="110" height="58" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="445" y="123" text-anchor="middle" font-weight="700" font-size="12">No-wait</text><text x="445" y="141" text-anchor="middle" font-size="12">aborts</text>
+<rect x="515" y="100" width="110" height="58" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="570" y="123" text-anchor="middle" font-weight="700" font-size="12">Cautious-wait</text><text x="570" y="141" text-anchor="middle" font-size="12">waits</text></svg>
+<figcaption>Same conflict, five verdicts: the schemes split into "wait" (green) and "abort" (red) philosophies.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Every scheme on this map breaks a different link in the deadlock chain: ordering forbids the cycle's shape, timestamps force all waiting edges to point one way, no-wait removes waiting entirely, and cautious-wait caps waiting chains at length one. When a question asks <i>why</i> a scheme is deadlock-free, name the link it breaks — that sentence is the whole proof.</p></div>
 </section><section class="sheet chapter" id="l21"><span class="kicker">Lesson 21</span><h2>Prevention 1: data-item ordering</h2><p class="src">Week 9 Part II · slides 23–25</p>
 <p class="lead">If everybody grabs items in the same order, circular waiting is mathematically impossible.</p>
 <ol>
@@ -420,6 +1070,28 @@ write_item(Y); unlock(Y);</pre></div>
 <text x="520" y="70" text-anchor="middle" font-weight="700" fill="#b8322a">B → A</text><text x="520" y="92" text-anchor="middle" font-size="13">never allowed</text></svg>
 <figcaption>One global order for everyone: A → B → C, never backwards.</figcaption></figure>
 <div class="box key"><span class="tag">Why it works</span><p>Circular waiting needs a cycle of 'holds lower, waits for higher' mixed with 'holds higher, waits for lower'. Ordering deletes the second kind of edge, so the cycle cannot close.</p></div>
+
+<h3>Worked example: four items, three transactions, one staircase</h3>
+<p>Suppose items carry order numbers <code>P=10, Q=20, R=30, S=40</code>. Three transactions need different subsets: <code>T1</code> needs <code>{P, R}</code>, <code>T2</code> needs <code>{Q, R, S}</code>, and <code>T3</code> needs <code>{P, S}</code>. Each must climb the staircase in ascending order, skipping items it does not need but never stepping down. The walkthrough shows the only interleaving that can occur — and why the dangerous interleaving is ruled out before it starts.</p>
+<table class="t"><tr><th>Step</th><th>Request</th><th>Legal under ordering?</th><th>Result</th><th>Locks held after step</th></tr>
+<tr><td>1</td><td>T1: X(P) [10]</td><td>Yes — first item</td><td>Granted</td><td>T1: {P}</td></tr>
+<tr><td>2</td><td>T2: X(Q) [20]</td><td>Yes — first item</td><td>Granted</td><td>T1: {P} · T2: {Q}</td></tr>
+<tr><td>3</td><td>T3: X(P) [10]</td><td>Yes — first item, but P held</td><td>T3 waits for T1</td><td>T1: {P} · T2: {Q} · T3: {}</td></tr>
+<tr><td>4</td><td>T1: X(R) [30]</td><td>Yes — 30 &gt; 10</td><td>Granted</td><td>T1: {P,R} · T2: {Q}</td></tr>
+<tr><td>5</td><td>T2: X(R) [30]</td><td>Yes — 30 &gt; 20, but R held</td><td>T2 waits for T1</td><td>T1: {P,R} · T2: {Q}</td></tr>
+<tr><td>6</td><td>T1 commits, releases P,R</td><td>—</td><td>T3 gets P; T2 gets R</td><td>T2: {Q,R} · T3: {P}</td></tr>
+<tr><td>7</td><td>T2: X(S) [40]; T3: X(S) [40]</td><td>Yes — both ascending</td><td>One wins S, other waits; no cycle</td><td>Winner finishes, then loser proceeds</td></tr></table>
+<p><b>Takeaway:</b> waiting edges here always point from a lower-numbered holder toward a higher-numbered request, so the wait-for graph can never bend back into a cycle.</p>
+<figure class="figure"><svg viewBox="0 0 640 180" role="img" aria-label="Ascending staircase of data item orders">
+<defs><marker id="s21" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2459a8"/></marker></defs>
+<rect x="40" y="120" width="110" height="42" rx="8" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="95" y="146" text-anchor="middle" font-weight="700">P · 10</text>
+<rect x="185" y="90" width="110" height="42" rx="8" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="240" y="116" text-anchor="middle" font-weight="700">Q · 20</text>
+<rect x="330" y="60" width="110" height="42" rx="8" fill="#fef3c7" stroke="#b5770c" stroke-width="2"/><text x="385" y="86" text-anchor="middle" font-weight="700">R · 30</text>
+<rect x="475" y="30" width="110" height="42" rx="8" fill="#ede9fe" stroke="#6a3fb5" stroke-width="2"/><text x="530" y="56" text-anchor="middle" font-weight="700">S · 40</text>
+<path d="M150 128 L182 108 M295 98 L327 78 M440 68 L472 48" stroke="#2459a8" stroke-width="2" marker-end="url(#s21)"/>
+<text x="320" y="170" text-anchor="middle" font-size="13">Climb up only: 10 → 20 → 30 → 40 · never request a lower number</text></svg>
+<figcaption>The staircase rule: every transaction climbs in the same direction, so two transactions can never cross paths into a cycle.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p>Ordering has a hidden price: a transaction must know <i>in advance</i> which items it will touch, or at least lock them in an order compatible with the staircase. If <code>T2</code> discovers mid-flight that it also needs <code>P</code> (10) after taking <code>R</code> (30), it cannot go back — it must release everything and restart, or pre-lock conservatively. That is why ordering suits predictable access patterns and struggles with data-dependent ones.</p></div>
 </section><section class="sheet chapter" id="l22"><span class="kicker">Lesson 22</span><h2>Prevention 2: wait-die</h2><p class="src">Week 9 Part II · slide 26</p>
 <p class="lead">Wait-die lets age decide who waits — and kills the young requester instead of letting it wait.</p>
 <div class="formula">Ti requests an item held by Tj:<br>TS(Ti) &lt; TS(Tj) → Ti <b>waits</b> &nbsp;·&nbsp; TS(Ti) &gt; TS(Tj) → Ti <b>dies</b><small>Older = smaller timestamp. The victim restarts later with the same timestamp.</small></div>
@@ -431,6 +1103,27 @@ write_item(Y); unlock(Y);</pre></div>
 <li><code>S1(Z)</code>: Z is exclusively locked by T3. Requester T1 (TS 1) is <b>older</b> than holder T3 (TS 3) → <b>T1 waits</b>.</li>
 </ul>
 <div class="box watch"><span class="tag">Watch it!</span><p>Always compare <b>requester vs holder</b>, in that order. 'Older waits' describes the requester being older — not the holder.</p></div>
+
+<h3>Worked example: three ages, two conflicts, one restart</h3>
+<p>Fresh numbers this time: <code>TS(T4)=4</code>, <code>TS(T5)=7</code>, <code>TS(T6)=9</code> — smaller means older, so T4 is the elder and T6 the youngest. Items are <code>M</code>, <code>N</code> and <code>K</code>. Apply the rule mechanically at each conflict: compare the <i>requester's</i> timestamp with the <i>holder's</i>; older requester waits, younger requester dies.</p>
+<table class="t"><tr><th>Step</th><th>Operation</th><th>Holder vs requester</th><th>Wait-die verdict</th><th>State after step</th></tr>
+<tr><td>1</td><td>T4: X(M)</td><td>M free</td><td>Granted</td><td>T4 holds M</td></tr>
+<tr><td>2</td><td>T6: X(N)</td><td>N free</td><td>Granted</td><td>T4: M · T6: N</td></tr>
+<tr><td>3</td><td>T5: X(M)</td><td>Requester T5 (TS 7) vs holder T4 (TS 4): requester is <b>younger</b></td><td><span class="pill no">T5 dies</span> — aborts, will restart with TS 7</td><td>T4: M · T6: N</td></tr>
+<tr><td>4</td><td>T4: X(N)</td><td>Requester T4 (TS 4) vs holder T6 (TS 9): requester is <b>older</b></td><td><span class="pill na">T4 waits</span> for T6</td><td>T4 blocked on N</td></tr>
+<tr><td>5</td><td>T6: X(K), commits</td><td>K free; T6 finishes and releases N</td><td>T4 wakes, takes N, proceeds</td><td>T4: M, N · T5 retrying as TS 7</td></tr>
+<tr><td>6</td><td>T5 (restart, TS 7): X(M)</td><td>Requester T5 (TS 7) vs holder T4 (TS 4): still younger</td><td><span class="pill no">T5 dies again</span> — but keeps TS 7</td><td>New arrivals get TS 10, 11… so T5 is now relatively older</td></tr></table>
+<p><b>Takeaway:</b> T5 may die more than once, but because it keeps TS 7 while newcomers receive larger timestamps, it eventually becomes the older party in every conflict and stops dying — that aging is the anti-starvation engine.</p>
+<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Wait-die: older waits, younger dies">
+<defs><marker id="s22" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2459a8"/></marker></defs>
+<rect x="40" y="30" width="150" height="52" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="115" y="53" text-anchor="middle" font-weight="700">T4 · TS 4 (older)</text><text x="115" y="71" text-anchor="middle" font-size="12">requests N</text>
+<rect x="40" y="100" width="150" height="52" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="115" y="123" text-anchor="middle" font-weight="700">T5 · TS 7 (younger)</text><text x="115" y="141" text-anchor="middle" font-size="12">requests M</text>
+<rect x="450" y="30" width="150" height="52" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="525" y="53" text-anchor="middle" font-weight="700">T6 holds N</text><text x="525" y="71" text-anchor="middle" font-size="12">TS 9</text>
+<rect x="450" y="100" width="150" height="52" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="525" y="123" text-anchor="middle" font-weight="700">T4 holds M</text><text x="525" y="141" text-anchor="middle" font-size="12">TS 4</text>
+<path d="M192 56 H445" stroke="#2459a8" stroke-width="2" marker-end="url(#s22)"/><text x="318" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#2459a8">older → WAITS</text>
+<path d="M192 126 H445" stroke="#b8322a" stroke-width="2" marker-end="url(#s22)"/><text x="318" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#b8322a">younger → DIES</text></svg>
+<figcaption>Wait-die in one picture: the elder queues politely, the youngster is sent away to retry with the same timestamp.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out</span><p>The classic exam trap is reversing the comparison. Write both timestamps down — <code>TS(requester)</code> first, <code>TS(holder)</code> second — before deciding. If the requester's number is <i>smaller</i>, it waits; if <i>larger</i>, it dies. Never decide from the holder's perspective: wait-die never aborts a holder.</p></div>
 </section><section class="sheet chapter" id="l23"><span class="kicker">Lesson 23</span><h2>Prevention 3: wound-wait</h2><p class="src">Week 9 Part II · slide 27</p>
 <p class="lead">Wound-wait flips the philosophy: the older transaction never waits — it takes what it needs by force.</p>
 <div class="formula">Ti requests an item held by Tj:<br>TS(Ti) &lt; TS(Tj) → Ti <b>wounds</b> Tj (Tj aborts) &nbsp;·&nbsp; TS(Ti) &gt; TS(Tj) → Ti <b>waits</b><small>The wounded transaction restarts later with the same timestamp.</small></div>
@@ -444,6 +1137,25 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>Older requests, younger holds</td><td>Older waits</td><td>Younger holder is wounded (aborts)</td></tr>
 <tr><td>Younger requests, older holds</td><td>Younger dies</td><td>Younger waits</td></tr></table>
 <div class="box brain"><span class="tag">Brain power</span><p>Both schemes are deadlock-free for the same structural reason: waiting edges only ever point in one timestamp direction, so they can never form a cycle. They differ in <i>who pays</i> — wait-die sacrifices young requesters, wound-wait sacrifices young holders.</p></div>
+
+<h3>Worked example: the elder takes, the youngster queues</h3>
+<p>New cast: <code>TS(T2)=2</code>, <code>TS(T5)=5</code>, <code>TS(T8)=8</code>, so T2 is oldest and T8 youngest. Items are <code>A</code>, <code>B</code>, <code>C</code>. Wound-wait asks the same comparison as wait-die but acts in the opposite direction: an older requester <i>wounds</i> the younger holder (forcing it to abort), while a younger requester simply waits.</p>
+<table class="t"><tr><th>Step</th><th>Operation</th><th>Requester vs holder</th><th>Wound-wait verdict</th><th>State after step</th></tr>
+<tr><td>1</td><td>T8: X(C)</td><td>C free</td><td>Granted</td><td>T8 holds C</td></tr>
+<tr><td>2</td><td>T5: X(B)</td><td>B free</td><td>Granted</td><td>T5: B · T8: C</td></tr>
+<tr><td>3</td><td>T2: X(C)</td><td>Requester T2 (TS 2) vs holder T8 (TS 8): requester is <b>older</b></td><td><span class="pill no">T2 wounds T8</span> — T8 aborts, restarts with TS 8</td><td>T2: C · T5: B</td></tr>
+<tr><td>4</td><td>T5: X(C)</td><td>Requester T5 (TS 5) vs holder T2 (TS 2): requester is <b>younger</b></td><td><span class="pill na">T5 waits</span> for T2</td><td>T5 blocked on C</td></tr>
+<tr><td>5</td><td>T2: X(A), commits</td><td>A free; T2 finishes, releases C</td><td>T5 wakes and takes C</td><td>T5: B, C</td></tr>
+<tr><td>6</td><td>T8 (restart, TS 8): X(B)</td><td>Requester T8 (TS 8) vs holder T5 (TS 5): requester is <b>younger</b></td><td><span class="pill na">T8 waits</span> — no wound this time</td><td>T8 queued behind T5</td></tr></table>
+<p><b>Takeaway:</b> wound-wait protects senior transactions from ever waiting, at the price of aborting younger holders who may have done substantial work — the mirror image of wait-die's sacrifice.</p>
+<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Wound-wait: older wounds younger holder">
+<defs><marker id="s23" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#b8322a"/></marker></defs>
+<rect x="40" y="55" width="160" height="58" rx="10" fill="#ede9fe" stroke="#6a3fb5" stroke-width="2"/><text x="120" y="80" text-anchor="middle" font-weight="700">T2 · TS 2 (older)</text><text x="120" y="99" text-anchor="middle" font-size="12">requests C</text>
+<rect x="450" y="55" width="160" height="58" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="530" y="80" text-anchor="middle" font-weight="700">T8 holds C · TS 8</text><text x="530" y="99" text-anchor="middle" font-size="12">wounded → aborts</text>
+<path d="M202 84 H445" stroke="#b8322a" stroke-width="3" marker-end="url(#s23)"/><text x="324" y="72" text-anchor="middle" font-weight="700" fill="#b8322a">WOUND</text>
+<text x="324" y="130" text-anchor="middle" font-size="12">T8 restarts later with the same TS 8</text></svg>
+<figcaption>Wound-wait: seniority is enforced by force — the older transaction preempts instead of queueing.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Memorise the pair as opposites. <b>Wait-die:</b> older waits, younger <i>requester</i> dies. <b>Wound-wait:</b> older wounds younger <i>holder</i>, younger requester waits. In both, the victim is always the younger party — what changes is whether the victim was asking or holding. If your answer ever aborts the older transaction, it is wrong.</p></div>
 </section><section class="sheet chapter" id="l24"><span class="kicker">Lesson 24</span><h2>Prevention 4: no-wait — abort first, ask nothing</h2><p class="src">Week 9 Part II · slide 28</p>
 <p class="lead">The bluntest scheme: if you cannot have the lock right now, you do not get to wait at all.</p>
 <p>Under <b>no-wait</b>, a transaction that cannot obtain a lock is <b>immediately aborted</b> and restarted after a delay — without checking whether a deadlock would actually have occurred. No waiting means no circular waiting, so deadlock is impossible. The cost is written on the slide: transactions abort and restart <b>needlessly</b>, including many that would simply have waited a moment and proceeded.</p>
@@ -454,6 +1166,30 @@ write_item(Y); unlock(Y);</pre></div>
 <li><code>S1(Z)</code>: Z is exclusively locked by T3 → <b>T1 aborts</b> immediately.</li>
 </ul>
 <div class="box watch"><span class="tag">Watch it!</span><p>No-wait does not consult timestamps at all. Age, progress and likelihood of deadlock are irrelevant — unavailable lock means abort. That simplicity is exactly why it can starve a transaction under contention.</p></div>
+
+<h3>Worked example: counting the needless aborts</h3>
+<p>Four transactions contend for items <code>X</code>, <code>Y</code>, <code>Z</code>. Timestamps exist (<code>TS(T1)=1</code> … <code>TS(T4)=4</code>) but no-wait refuses to look at them: any unavailable lock means instant abort. Follow the schedule and count how many aborts happen even though <i>no deadlock was ever possible</i> — every holder below is running freely, so simple waiting would have succeeded.</p>
+<table class="t"><tr><th>Step</th><th>Operation</th><th>Situation</th><th>No-wait verdict</th><th>Was waiting safe?</th></tr>
+<tr><td>1</td><td>T1: X(X)</td><td>X free</td><td>Granted</td><td>—</td></tr>
+<tr><td>2</td><td>T2: X(Y)</td><td>Y free</td><td>Granted</td><td>—</td></tr>
+<tr><td>3</td><td>T3: X(X)</td><td>X held by T1 (running, not blocked)</td><td><span class="pill no">T3 aborts</span></td><td>Yes — T1 would release X shortly</td></tr>
+<tr><td>4</td><td>T4: S(Y)</td><td>Y held exclusively by T2 (running)</td><td><span class="pill no">T4 aborts</span></td><td>Yes — a brief wait suffices</td></tr>
+<tr><td>5</td><td>T2: X(Z)</td><td>Z free</td><td>Granted</td><td>—</td></tr>
+<tr><td>6</td><td>T1: X(Y)</td><td>Y held by T2 (running)</td><td><span class="pill no">T1 aborts</span> — despite TS 1, the oldest</td><td>Yes — and T1 loses all its work</td></tr>
+<tr><td>7</td><td>T3 (retry): X(X)</td><td>X free now (T1 aborted)</td><td>Granted — by luck of timing</td><td>Success depends on restart timing, not fairness</td></tr></table>
+<p><b>Takeaway:</b> three aborts, zero deadlocks prevented — no-wait trades a simple rule for wasted work, and under heavy contention the same unlucky transaction can lose the timing lottery again and again.</p>
+<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="No-wait abort and restart loop">
+<defs><marker id="s24" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#b8322a"/></marker></defs>
+<rect x="40" y="55" width="140" height="58" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="110" y="80" text-anchor="middle" font-weight="700">Request lock</text><text x="110" y="99" text-anchor="middle" font-size="12">any transaction</text>
+<rect x="250" y="55" width="140" height="58" rx="10" fill="#fef3c7" stroke="#b5770c" stroke-width="2"/><text x="320" y="80" text-anchor="middle" font-weight="700">Lock free?</text><text x="320" y="99" text-anchor="middle" font-size="12">no other question</text>
+<rect x="460" y="20" width="140" height="50" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="530" y="49" text-anchor="middle" font-weight="700">Granted → run</text>
+<rect x="460" y="100" width="140" height="50" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="530" y="129" text-anchor="middle" font-weight="700">ABORT → restart</text>
+<path d="M182 84 H245" stroke="#2459a8" stroke-width="2" marker-end="url(#s24)"/>
+<path d="M392 70 L455 45" stroke="#1f7a4d" stroke-width="2" marker-end="url(#s24)"/><text x="420" y="48" font-size="12" font-weight="700" fill="#1f7a4d">yes</text>
+<path d="M392 98 L455 122" stroke="#b8322a" stroke-width="2" marker-end="url(#s24)"/><text x="420" y="122" font-size="12" font-weight="700" fill="#b8322a">no</text>
+<path d="M530 150 V162 H110 V115" stroke="#b8322a" stroke-width="2" fill="none" marker-end="url(#s24)"/><text x="320" y="160" text-anchor="middle" font-size="12">retry after delay — same lottery again</text></svg>
+<figcaption>No-wait's loop: unavailable means abort, with no check of age, progress, or actual deadlock risk.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out</span><p>Never write "T1 waits" or "the older transaction is protected" in a no-wait answer — the scheme has no concept of waiting or seniority. Every conflict ends in an abort of the <i>requester</i>, full stop. If a question gives you timestamps under no-wait, they are a deliberate distraction.</p></div>
 </section><section class="sheet chapter" id="l25"><span class="kicker">Lesson 25</span><h2>Prevention 5: cautious-wait</h2><p class="src">Week 9 Part II · slide 29</p>
 <p class="lead">Cautious-wait is no-wait with one refinement: you may wait — but never for someone who is already waiting.</p>
 <div class="formula">Ti requests an item held by Tj:<br>Tj is blocked (waiting) → Ti <b>aborts</b> &nbsp;·&nbsp; Tj is not blocked → Ti <b>waits</b><small>Waiting chains can never grow into a cycle, because nobody waits on a waiter.</small></div>
@@ -465,6 +1201,26 @@ write_item(Y); unlock(Y);</pre></div>
 <li><code>X3(Y)</code>: Y is exclusively held by T2, and T2 <b>is blocked</b> (waiting for X) → <b>T3 aborts</b>.</li>
 </ul>
 <p>Compare with no-wait on the same requests: cautious-wait saved T2 and T1 from pointless aborts and only sacrificed T3, whose wait would have created a waiting chain T3 → T2 → T1 with deadlock potential.</p>
+
+<h3>Worked example: watching the chain that must not grow</h3>
+<p>Items <code>D</code>, <code>E</code>, <code>F</code>; transactions <code>T1</code>, <code>T2</code>, <code>T3</code>, <code>T4</code>. Cautious-wait ignores timestamps and asks one question about the <i>holder</i>: is it already blocked? If the holder is running freely, waiting is safe; if the holder is itself waiting, joining the queue would lengthen a chain that could one day close into a cycle — so the requester aborts instead.</p>
+<table class="t"><tr><th>Step</th><th>Operation</th><th>Holder blocked?</th><th>Cautious-wait verdict</th><th>Wait-for chain after step</th></tr>
+<tr><td>1</td><td>T1: X(D); T2: X(E); T3: X(F)</td><td>All free</td><td>All granted</td><td>(no edges)</td></tr>
+<tr><td>2</td><td>T2: X(D)</td><td>Holder T1: <b>not blocked</b> (running)</td><td><span class="pill na">T2 waits</span></td><td>T2 → T1</td></tr>
+<tr><td>3</td><td>T3: X(E)</td><td>Holder T2: <b>blocked</b> (waiting for D)</td><td><span class="pill no">T3 aborts</span></td><td>T2 → T1 (chain stays length 1)</td></tr>
+<tr><td>4</td><td>T4: X(F)</td><td>Holder T3 aborted, F now free</td><td>Granted to T4</td><td>T2 → T1</td></tr>
+<tr><td>5</td><td>T4: X(D)</td><td>Holder T1: <b>not blocked</b></td><td><span class="pill na">T4 waits</span></td><td>T2 → T1 · T4 → T1 (two short chains, no cycle)</td></tr>
+<tr><td>6</td><td>T1 commits</td><td>Releases D</td><td>T2 and T4 proceed in turn</td><td>Chains dissolve</td></tr></table>
+<p><b>Takeaway:</b> cautious-wait permits waiting exactly when it is provably harmless — a holder that is not waiting cannot be part of a cycle — and aborts only the request that would extend a chain.</p>
+<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Cautious-wait: never wait on a waiter">
+<defs><marker id="s25" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#0f766e"/></marker></defs>
+<rect x="30" y="55" width="130" height="58" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="95" y="80" text-anchor="middle" font-weight="700">T1 · running</text><text x="95" y="99" text-anchor="middle" font-size="12">holds D</text>
+<rect x="255" y="55" width="130" height="58" rx="10" fill="#fef3c7" stroke="#b5770c" stroke-width="2"/><text x="320" y="80" text-anchor="middle" font-weight="700">T2 · blocked</text><text x="320" y="99" text-anchor="middle" font-size="12">holds E, waits D</text>
+<rect x="480" y="55" width="130" height="58" rx="10" fill="#f7ece9" stroke="#b8322a" stroke-width="2"/><text x="545" y="80" text-anchor="middle" font-weight="700">T3 · requester</text><text x="545" y="99" text-anchor="middle" font-size="12">wants E → aborts</text>
+<path d="M252 84 H162" stroke="#0f766e" stroke-width="2" marker-end="url(#s25)"/><text x="207" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">waits ✓</text>
+<path d="M477 84 H387" stroke="#b8322a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#s25)"/><text x="432" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#b8322a">never waits ✗</text></svg>
+<figcaption>Chains are capped at one edge: you may wait for a runner, never for a waiter.</figcaption></figure>
+<div class="box brain"><span class="tag">Brain power</span><p>Why does capping chains at length one guarantee deadlock-freedom? A cycle needs every member to be waiting on another member — but cautious-wait forbids the second edge of any chain, so a closed loop can never be assembled. The trade-off versus no-wait is fewer pointless aborts; the trade-off versus timestamp schemes is that an aborted requester gains no seniority, so repeated aborts remain possible under contention.</p></div>
 </section><section class="sheet chapter" id="l26"><span class="kicker">Lesson 26</span><h2>Which prevention schemes avoid starvation? The lecture's closing verdict</h2><p class="src">Week 9 Part II · slide 30</p>
 <p class="lead">The final slide asks which of the five deadlock-prevention schemes also avoid starvation. The answer follows from each scheme's fairness mechanics.</p>
 <table class="t center"><tr><th>Scheme</th><th>Deadlock-free?</th><th>Avoids starvation?</th><th>Reason</th></tr>
@@ -475,6 +1231,26 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>Cautious-wait</td><td><span class="pill ok">Yes</span></td><td><span class="pill no">No (not guaranteed)</span></td><td>Fewer needless aborts than no-wait, but no aging mechanism protects a repeatedly aborted transaction.</td></tr></table>
 <p>The pattern to remember: <b>timestamp schemes with same-timestamp restart are the starvation-safe ones</b>, because seniority is preserved across retries. Schemes without an aging mechanism need an external fairness policy (FCFS queue, priority boost for aborted transactions) to avoid starvation.</p>
 <div class="box lecture"><span class="tag">From the lecture</span><p>The slide marks wait-die and wound-wait as the starvation-avoiding pair, with the others crossed. If an exam question asks for a scheme that is both deadlock-free <i>and</i> starvation-free, reach for a timestamp scheme first.</p></div>
+
+<h3>Worked example: ten rounds in the life of an unlucky transaction</h3>
+<p>Meet <code>T7</code>, a transaction that keeps colliding with busier neighbours on item <code>SEAT</code>. Each round, one conflict occurs between T7 and a rival. The table tracks T7's fate under each scheme across rounds, assuming rivals keep arriving with fresh timestamps. The pattern to watch is not any single abort — it is whether T7's position <i>improves</i> with every retry.</p>
+<table class="t"><tr><th>Scheme</th><th>Round 1</th><th>Round 3</th><th>Round 6</th><th>Round 10</th><th>Does T7's position improve?</th></tr>
+<tr><td>Wait-die (T7 keeps TS 7)</td><td>Younger than holder TS 3 → dies</td><td>Still younger than TS 3 → dies; new rivals get TS 11, 12</td><td>Older than all new rivals → waits instead of dying</td><td>Oldest in system → never dies, waits briefly, commits</td><td><span class="pill ok">Yes — aging guarantees eventual success</span></td></tr>
+<tr><td>Wound-wait (T7 keeps TS 7)</td><td>Wounded by older TS 3 → aborts</td><td>Wounded again by TS 3; new rivals TS 11+</td><td>Now wounds younger holders itself</td><td>Preempts rivals, commits</td><td><span class="pill ok">Yes — seniority preserved across restarts</span></td></tr>
+<tr><td>No-wait</td><td>Lock busy → aborts</td><td>Lock busy → aborts (timing lottery)</td><td>Lock busy → aborts</td><td>Still a coin flip every retry</td><td><span class="pill no">No — nothing carries over between attempts</span></td></tr>
+<tr><td>Cautious-wait</td><td>Holder blocked → aborts</td><td>Holder free → waits, succeeds this round</td><td>Holder blocked → aborts again</td><td>Outcome depends on rivals' state, not on T7's history</td><td><span class="pill no">No guarantee — fewer aborts, but no aging</span></td></tr>
+<tr><td>Data-item ordering</td><td>Waits its turn in order</td><td>Waits again</td><td>Waits again</td><td>Depends entirely on queue fairness (FCFS?)</td><td><span class="pill na">Only with an added fair queue</span></td></tr></table>
+<p><b>Takeaway:</b> starvation-freedom comes from a memory of past suffering — same-timestamp restart gives timestamp schemes that memory, while the other schemes treat every retry as a stranger.</p>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Aging under timestamp schemes versus flat lottery under no-wait">
+<path d="M60 160 H600 M60 160 V20" stroke="#2459a8" stroke-width="2" fill="none"/>
+<text x="30" y="30" font-size="12" font-weight="700">chance of success</text><text x="480" y="180" font-size="12" font-weight="700">retry round →</text>
+<path d="M70 145 C200 140 320 110 430 60 L580 30" stroke="#1f7a4d" stroke-width="3" fill="none"/>
+<text x="380" y="45" font-size="13" font-weight="700" fill="#1f7a4d">wait-die / wound-wait: rises with age</text>
+<path d="M70 125 H580" stroke="#b8322a" stroke-width="3" stroke-dasharray="7 5" fill="none"/>
+<text x="300" y="115" font-size="13" font-weight="700" fill="#b8322a">no-wait / cautious-wait: flat lottery</text>
+<circle cx="70" cy="145" r="5" fill="#1f7a4d"/><circle cx="580" cy="30" r="5" fill="#1f7a4d"/></svg>
+<figcaption>Same-timestamp restart turns each failure into seniority; without it, every retry starts from zero.</figcaption></figure>
+<div class="box lecture"><span class="tag">From the lecture</span><p>The exam phrasing to listen for is "deadlock-free <b>and</b> starvation-free". Only the two timestamp schemes earn both labels on their own. If a question offers ordering, no-wait, or cautious-wait as the answer to that combined requirement, it is wrong unless the question also adds a fairness mechanism such as FCFS queueing or priority boost for aborted transactions.</p></div>
 </section><section class="sheet chapter" id="l27"><span class="kicker">Lesson 27</span><h2>Exam method, cheat sheet, and dictionary</h2><p class="src">Synthesis of Week 9 Parts I + II</p>
 <h3>How to answer the five recurring question types</h3>
 <div class="flow">
@@ -502,6 +1278,28 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>Die</td><td>A younger requester aborting itself instead of waiting (wait-die).</td></tr>
 <tr><td>Blocked</td><td>Waiting for a lock held by another transaction.</td></tr>
 <tr><td>ReadsCount</td><td>Lock-table field counting how many transactions hold a shared lock on an item.</td></tr></table>
+
+<h3>How to attack an exam question: the decision table</h3>
+<p>Most Week 9 questions are one of a handful of shapes in different costumes. Before computing anything, classify the question itself — the table maps each shape to its first move, the exact check to run, and the trap that costs marks. The first row whose trigger matches tells you which machinery to switch on.</p>
+<table class="t"><tr><th>If the question gives you…</th><th>First move</th><th>Decisive check</th><th>Classic trap</th></tr>
+<tr><td>A lock/unlock sequence for one transaction</td><td>Mark the lock point (first unlock)</td><td>Any lock after it? → not Basic. All locks before first op? → Conservative. X unlocks after C/A only? → Strict. All unlocks after C/A? → Rigorous</td><td>Stopping at the first matching label — list <i>every</i> label that holds</td></tr>
+<tr><td>A schedule with several transactions</td><td>Classify each transaction separately</td><td>Schedule type = intersection of the per-transaction label sets</td><td>Labelling the whole schedule from one transaction's behaviour</td></tr>
+<tr><td>Requests and holders, "is there deadlock?"</td><td>Draw the wait-for graph (waiter → holder)</td><td>A directed cycle exists ⟺ deadlock</td><td>Reversing edge direction, then "finding" a cycle that is not there</td></tr>
+<tr><td>Timestamps + a conflict, "what happens?"</td><td>Write TS(requester) and TS(holder) side by side</td><td>Wait-die: older waits, younger dies. Wound-wait: older wounds, younger waits. Victim restarts with same TS</td><td>Comparing from the holder's side, or giving the victim a fresh timestamp</td></tr>
+<tr><td>"Which problems does variant X prevent?"</td><td>Ask: are X locks held to commit?</td><td>Basic: lost update + unrepeatable read only. Strict/Rigorous: all four + no cascading rollback</td><td>Crediting Basic 2PL with preventing dirty reads — it does not</td></tr>
+<tr><td>"Pick a scheme: deadlock-free and starvation-free"</td><td>Reach for a timestamp scheme</td><td>Wait-die or wound-wait (same-timestamp restart = aging)</td><td>Choosing no-wait or cautious-wait — deadlock-free, but no aging</td></tr></table>
+<p><b>Takeaway:</b> classify the question before you calculate — every Week 9 question type has one decisive check, and doing that check in writing beats reasoning from memory under time pressure.</p>
+<figure class="figure"><svg viewBox="0 0 640 200" role="img" aria-label="Exam question triage flowchart">
+<defs><marker id="s27" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2459a8"/></marker></defs>
+<rect x="230" y="10" width="180" height="42" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="320" y="36" text-anchor="middle" font-weight="700">Read the question</text>
+<path d="M320 52 V72" stroke="#2459a8" stroke-width="2" marker-end="url(#s27)"/>
+<rect x="200" y="74" width="240" height="42" rx="10" fill="#fef3c7" stroke="#b5770c" stroke-width="2"/><text x="320" y="100" text-anchor="middle" font-weight="700">What shape is it?</text>
+<path d="M320 116 V132 M110 132 H530 M110 132 V150 M320 132 V150 M530 132 V150" stroke="#2459a8" stroke-width="2" fill="none"/>
+<rect x="25" y="150" width="170" height="40" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="110" y="174" text-anchor="middle" font-weight="700" font-size="12">Lock sequence → 2PL labels</text>
+<rect x="235" y="150" width="170" height="40" rx="10" fill="#ede9fe" stroke="#6a3fb5" stroke-width="2"/><text x="320" y="174" text-anchor="middle" font-weight="700" font-size="12">Timestamps → compare TS</text>
+<rect x="445" y="150" width="170" height="40" rx="10" fill="#e0f3e8" stroke="#0f766e" stroke-width="2"/><text x="530" y="174" text-anchor="middle" font-weight="700" font-size="12">Holders → wait-for graph</text></svg>
+<figcaption>Triage first, compute second: the question's shape selects the tool.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Budget your minutes like locks: spend them in order and never go back. A reliable split is one minute classifying the question, the bulk of the time on the single decisive check (written out — graph drawn, timestamps compared, lock point marked), and thirty seconds re-reading for the trap in the right-hand column. Graders reward visible method: a correct graph with a slipped final word still earns most of the marks.</p></div>
 </section>
 <section class="sheet chapter" id="quiz"><span class="kicker">Practice</span><h2>60 questions</h2><p class="lead">Try them closed-book first. The interactive quiz below the written set covers the multiple-choice questions with instant feedback; full explanations are in the answer key.</p>
 <h3>Part A · True or False (1–15)</h3>
@@ -636,39 +1434,92 @@ write_item(Y); unlock(Y);</pre></div>
 <div class="ans"><span class="qn">59</span>T2 younger requester waits for T1. T1 older requester wounds T3 (T3 aborts, restarts with same timestamp).</div>
 <div class="ans"><span class="qn">60</span>Violates ordering (B before A for T1) and can deadlock. Under ordering both must take A first, so T2 simply waits for A.</div>
 </section>
-</div>
+</main>
+
+
+
 
 <script>
-(function(){
+(function () {
+  "use strict";
+  var pb = document.getElementById("printBtn");
+  if (pb) pb.addEventListener("click", function () { window.print(); });
+
   var DATA = [{"q": "Which pair conflicts?", "o": ["R1(X) and R2(X)", "R1(X) and W1(X)", "W1(X) and R2(X)", "R1(X) and W2(Y)"], "a": 2, "w": "Different transactions, same item, at least one write."}, {"q": "A schedule is serializable if it is equivalent to:", "o": ["Any interleaving", "A serial schedule of the same transactions", "A schedule with no locks", "The empty schedule"], "a": 1, "w": "Equivalence to a serial order is the definition."}, {"q": "The lock table for shared/exclusive locking needs which extra column vs binary?", "o": ["Timestamp", "ReadsCount", "Priority", "Log sequence number"], "a": 1, "w": "It must count concurrent readers."}, {"q": "Which 2PL variant requires the read-set and write-set in advance?", "o": ["Basic", "Strict", "Conservative", "Rigorous"], "a": 2, "w": "All items must be locked before execution begins."}, {"q": "Which variant is described in the lecture as most practical?", "o": ["Basic", "Conservative", "Strict", "None"], "a": 2, "w": "Strict gives serializable, recoverable, cascadeless and strict schedules."}, {"q": "T: X(x); r(x); S(y); r(y); X(z); U(y); w(x); U(x); r(z); w(z); U(z); C \u2014 this is:", "o": ["Conservative only", "Basic only", "Rigorous", "Not 2PL"], "a": 1, "w": "Locks are not all first, and X unlocks precede commit."}, {"q": "T: X(x); S(y); X(z); r(x); r(y); U(y); w(x); r(z); w(z); C; U(x); U(z) \u2014 this is:", "o": ["Basic only", "Conservative and Strict", "Rigorous but not strict", "Not 2PL"], "a": 1, "w": "All locks first; exclusive unlocks after commit; S unlock before commit so not rigorous."}, {"q": "In S1 of the schedule-type exercise, the schedule type is the ___ of the transaction types.", "o": ["Union", "Intersection", "Difference", "Maximum"], "a": 1, "w": "A schedule inherits only what every transaction satisfies."}, {"q": "Basic 2PL by itself solves which problems (lecture view)?", "o": ["All four", "Lost update and unrepeatable read", "Only dirty read", "None"], "a": 1, "w": "One lock per item prevents lost update/unrepeatable read; dirty read needs strict/rigorous."}, {"q": "Deadlock occurs when:", "o": ["One transaction waits", "Every transaction in a set waits for an item held by another in the set", "A transaction aborts", "Locks are released early"], "a": 1, "w": "Circular waiting among a set."}, {"q": "Timeout-based detection assumes deadlock when:", "o": ["A cycle is drawn", "Waiting exceeds a system threshold", "A victim is chosen", "A lock is upgraded"], "a": 1, "w": "Long waiting is treated as suspected deadlock."}, {"q": "Starvation is best reduced by:", "o": ["Random victim choice forever", "FCFS queue and priority for aborted transactions", "No-wait", "Releasing locks early"], "a": 1, "w": "Fairness plus boosting previously aborted transactions."}, {"q": "Data-item ordering prevents deadlock by:", "o": ["Aborting younger transactions", "Forcing one global lock-acquisition order", "Using timestamps", "Locking everything"], "a": 1, "w": "A single order removes circular waiting."}, {"q": "Wait-die: TS(Ti)=5 requests an item held by Tj with TS=3. Ti:", "o": ["Waits", "Dies", "Wounds Tj", "Upgrades"], "a": 1, "w": "Requester is younger, so it dies."}, {"q": "Wound-wait: TS(Ti)=2 requests an item held by Tj with TS=7. Ti:", "o": ["Waits", "Dies", "Wounds Tj", "Is blocked forever"], "a": 2, "w": "Older requester wounds the younger holder."}, {"q": "No-wait differs from cautious-wait because no-wait:", "o": ["Never aborts", "Aborts on any unavailable lock", "Checks if holder is blocked", "Uses timestamps"], "a": 1, "w": "Cautious-wait only aborts if the holder is itself blocked."}, {"q": "Cautious-wait: Ti requests an item held by Tj, and Tj is waiting for another item. Ti:", "o": ["Waits", "Aborts", "Wounds Tj", "Locks anyway"], "a": 1, "w": "Waiting for a blocked transaction is forbidden."}, {"q": "Which file holds committed/confirmed changes in the lecture's two-file picture?", "o": ["LDF", "MDF", "Lock table", "Wait-for graph"], "a": 1, "w": "MDF is the master data file; LDF is the log."}, {"q": "Which ACID property says no partial execution?", "o": ["Consistency", "Atomicity", "Isolation", "Durability"], "a": 1, "w": "All-or-nothing."}, {"q": "A lock conversion from S to X is called:", "o": ["Downgrading", "Upgrading", "Shrinking", "Wounding"], "a": 1, "w": "Read to write is an upgrade."}];
-  var box=document.getElementById('iquiz'); if(!box) return;
-  var sc=document.getElementById('sc'), st=document.getElementById('st');
-  var answered=0, correct=0;
-  function render(){
-    box.innerHTML=''; answered=0; correct=0; sc.textContent='0'; st.textContent='0';
-    DATA.forEach(function(item,qi){
-      var d=document.createElement('div'); d.className='iq';
-      var p=document.createElement('p'); p.innerHTML='<b>Q'+(qi+16)+'.</b> '+item.q; d.appendChild(p);
-      item.o.forEach(function(opt,oi){
-        var b=document.createElement('button'); b.type='button'; b.textContent=String.fromCharCode(65+oi)+') '+opt;
-        b.addEventListener('click',function(){
-          if(d.dataset.done) return; d.dataset.done='1'; answered++;
-          if(oi===item.a){ b.classList.add('correct'); correct++; }
-          else { b.classList.add('wrong'); d.querySelectorAll('button')[item.a].classList.add('correct'); }
-          d.querySelector('.why').style.display='block';
-          sc.textContent=correct; st.textContent=answered;
-        });
-        d.appendChild(b);
-      });
-      var w=document.createElement('p'); w.className='why'; w.textContent=item.w; d.appendChild(w);
-      box.appendChild(d);
-    });
+  var host = document.getElementById("quiz");
+  if (!host || !DATA.length) return;
+
+  var wrap = document.createElement("div");
+  wrap.className = "no-print";
+  var h = document.createElement("h3");
+  h.textContent = "Interactive quiz — multiple choice (" + DATA.length + " questions)";
+  wrap.appendChild(h);
+  var intro = document.createElement("p");
+  intro.textContent = "Pick an answer to check it instantly. Your score updates as you go.";
+  wrap.appendChild(intro);
+
+  var scoreBox = document.createElement("div");
+  scoreBox.className = "iq-score";
+  scoreBox.innerHTML = '<span>Score <b id="iq-sc">0</b> / <span id="iq-st">' + DATA.length + '</span></span><span class="iq-meter"><i id="iq-bar"></i></span>';
+  var reset = document.createElement("button");
+  reset.className = "iq-reset";
+  reset.type = "button";
+  reset.textContent = "Reset quiz";
+  scoreBox.appendChild(reset);
+  wrap.appendChild(scoreBox);
+
+  var answered = {};
+  function refreshScore() {
+    var c = 0;
+    DATA.forEach(function (q, i) { if (answered[i] === q.a) c++; });
+    document.getElementById("iq-sc").textContent = c;
+    document.getElementById("iq-bar").style.width = (DATA.length ? (c / DATA.length) * 100 : 0) + "%";
   }
-  document.getElementById('sreset').addEventListener('click',render);
-  render();
-  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+
+  DATA.forEach(function (q, qi) {
+    var box = document.createElement("div");
+    box.className = "iq-box";
+    var qt = document.createElement("p");
+    qt.className = "iq-q";
+    qt.textContent = (qi + 1) + ". " + q.q;
+    box.appendChild(qt);
+    var opts = document.createElement("div");
+    opts.className = "iq-opts";
+    var why = document.createElement("div");
+    why.className = "iq-why";
+    why.textContent = q.w || "";
+    q.o.forEach(function (opt, oi) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String.fromCharCode(65 + oi) + ". " + opt;
+      b.addEventListener("click", function () {
+        answered[qi] = oi;
+        Array.prototype.forEach.call(opts.children, function (x) { x.classList.remove("right", "wrongpick"); });
+        if (oi === q.a) { b.classList.add("right"); }
+        else {
+          b.classList.add("wrongpick");
+          opts.children[q.a].classList.add("right");
+        }
+        why.classList.add("show");
+        refreshScore();
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    box.appendChild(why);
+    wrap.appendChild(box);
+  });
+
+  reset.addEventListener("click", function () {
+    answered = {};
+    wrap.querySelectorAll(".iq-opts button").forEach(function (b) { b.classList.remove("right", "wrongpick"); });
+    wrap.querySelectorAll(".iq-why").forEach(function (w) { w.classList.remove("show"); });
+    refreshScore();
+  });
+
+  host.appendChild(wrap);
+  refreshScore();
 })();
 </script>
-
 </body>
 </html>
