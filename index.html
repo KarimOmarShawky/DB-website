@@ -239,6 +239,7 @@
     .transactions { --accent: #5a6ca7; --tint: #edf1ff; }
     .revision { --accent: #a7543e; --tint: #f7ece6; }
     .serializability { --accent: #9a4f7b; --tint: #f6ecf2; }
+    .concurrency { --accent: #0f766e; --tint: #d7f0ec; }
 
     .card-top {
       display: flex;
@@ -409,7 +410,7 @@
       <section id="study-guides" aria-labelledby="guides-title">
         <div class="section-heading">
           <h2 id="guides-title">Choose a study guide</h2>
-          <p>Seven independent guides · open any topic to begin</p>
+          <p>Eight independent guides · open any topic to begin</p>
         </div>
 
         <nav class="guide-grid" aria-label="Study guides">
@@ -537,13 +538,30 @@
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
           </a>
+          <a class="guide-card concurrency" href="Concurrency_Control_Study_Guide.html">
+            <span class="card-top">
+              <span class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+                  <circle cx="12" cy="15.5" r="1.4"></circle>
+                </svg>
+              </span>
+              <span class="card-index">07</span>
+            </span>
+            <h3>Concurrency Control</h3>
+            <p>Master locking, two-phase locking, deadlock and starvation.</p>
+            <span class="card-action">Open guide
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
         </nav>
       </section>
     </main>
 
     <footer>
       <span>Database Engineering · Study Hub</span>
-      <span>Seven topics. One place to start.</span>
+      <span>Eight topics. One place to start.</span>
     </footer>
   </div>
 </body>
