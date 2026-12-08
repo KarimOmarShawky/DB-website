@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Concurrency Control (Week 9): Illustrated Study Guide</title>
+<title>Concurrency Control (Week 9): Locks, Deadlock, and Timestamp Ordering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -346,8 +346,8 @@ body.ws-on{transition:padding-left .25s ease}
   <div>
     <span class="kicker">Data Base Management System · Week 09</span>
     <h1>Who Gets the <span>Lock?</span></h1>
-    <p class="sub">A friendly, picture-first guide to both concurrency control lectures: the four concurrency problems, binary and shared/exclusive locks, lock conversion, two-phase locking and its four variations, the lecture exercises worked step by step, and deadlock and starvation — detection, victim choice, and all five prevention schemes. Ends with a 60-question practice set and a full answer key.</p>
-    <span class="badge">Locks first. Unlocks later. No exceptions.</span>
+    <p class="sub">A friendly, picture-first guide to all three concurrency control lectures: the four concurrency problems, binary and shared/exclusive locks, lock conversion, two-phase locking and its four variations, deadlock and starvation, and timestamp ordering — Basic TO, Strict TO, Thomas's Write Rule, and every lecture exercise worked step by step. Ends with an 84-question practice set and a full answer key.</p>
+    <span class="badge">Locks first. Timestamps next. No exceptions.</span>
   </div>
   <figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Lock compatibility teaser">
 <rect x="40" y="35" width="160" height="100" rx="12" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="120" y="78" text-anchor="middle" font-weight="700">S + S</text><text x="120" y="102" text-anchor="middle" font-size="13">share freely</text>
@@ -355,15 +355,15 @@ body.ws-on{transition:padding-left .25s ease}
 <rect x="440" y="35" width="160" height="100" rx="12" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="520" y="78" text-anchor="middle" font-weight="700">2PL</text><text x="520" y="102" text-anchor="middle" font-size="13">grow, then shrink</text></svg>
 <figcaption>The whole lecture in one picture: compatibility decides waiting, 2PL decides ordering.</figcaption></figure>
   <div class="cover-meta">
-    <div><b>27</b>illustrated lessons</div>
-    <div><b>60</b>practice questions</div>
-    <div><b>100%</b>of both lectures covered</div>
+    <div><b>35</b>illustrated lessons</div>
+    <div><b>84</b>practice questions</div>
+    <div><b>100%</b>of all three lectures covered</div>
   </div>
 </section>
 <section class="sheet chapter"><span class="kicker">Contents</span><h2>What's inside</h2>
-<h3>How to use this guide</h3><p>Read the lessons in order the first time: Part I builds locks and 2PL, Part II stress-tests them with exercises, deadlock and prevention schemes. Every lecture exercise is worked step by step. Do the 60 questions closed-book, then check the key. Print mode is built in — use the Print / Save as PDF button.</p>
-<h3>How schedules are drawn here</h3><p><code>S(X)</code> = shared/read lock, <code>X(X)</code> = exclusive/write lock, <code>U(X)</code> = unlock, <code>r(X)/w(X)</code> = read/write, <code>C</code> = commit. Subscripts name the transaction: <code>r1(X)</code> is T1 reading X.</p>
-<ol class="toc"><li><span class="n">01</span><a href="#l1">Where this lecture fits: ACID, the two files, and recovery</a></li><li><span class="n">02</span><a href="#l2">The four concurrency problems</a></li><li><span class="n">03</span><a href="#l3">Recoverable, cascadeless, strict</a></li><li><span class="n">04</span><a href="#l4">Conflict operations: the three-part test</a></li><li><span class="n">05</span><a href="#l5">Serializable schedules and the purpose of concurrency control</a></li><li><span class="n">06</span><a href="#l6">Binary locks</a></li><li><span class="n">07</span><a href="#l7">Shared/exclusive locks, conversion, and the compatibility matrix</a></li><li><span class="n">08</span><a href="#l8">Does locking alone guarantee serializability? No</a></li><li><span class="n">09</span><a href="#l9">Two-phase locking (2PL)</a></li><li><span class="n">10</span><a href="#l10">Applying 2PL — and meeting deadlock</a></li><li><span class="n">11</span><a href="#l11">The four 2PL variations</a></li><li><span class="n">12</span><a href="#l12">What each variation actually guarantees</a></li><li><span class="n">13</span><a href="#l13">Exercise walkthrough: classify TL1, TL2, TL3</a></li><li><span class="n">14</span><a href="#l14">From transaction type to schedule type: intersection</a></li><li><span class="n">15</span><a href="#l15">How 2PL prevents the four problems</a></li><li><span class="n">16</span><a href="#l16">2PL scorecard: pros and cons</a></li><li><span class="n">17</span><a href="#l17">Deadlock detection: wait-for graphs and timeouts</a></li><li><span class="n">18</span><a href="#l18">Deadlock resolution: choosing the victim</a></li><li><span class="n">19</span><a href="#l19">Starvation</a></li><li><span class="n">20</span><a href="#l20">Deadlock prevention: the map of five schemes</a></li><li><span class="n">21</span><a href="#l21">Prevention 1: data-item ordering</a></li><li><span class="n">22</span><a href="#l22">Prevention 2: wait-die</a></li><li><span class="n">23</span><a href="#l23">Prevention 3: wound-wait</a></li><li><span class="n">24</span><a href="#l24">Prevention 4: no-wait</a></li><li><span class="n">25</span><a href="#l25">Prevention 5: cautious-wait</a></li><li><span class="n">26</span><a href="#l26">Which prevention schemes avoid starvation?</a></li><li><span class="n">27</span><a href="#l27">Exam method, cheat sheet, and dictionary</a></li><li><span class="n">28</span><a href="#quiz">60 questions + interactive quiz</a></li><li><span class="n">29</span><a href="#key">Answers &amp; explanations</a></li></ol></section>
+<h3>How to use this guide</h3><p>Read the lessons in order the first time: the sequence builds locks and 2PL, stress-tests them with exercises, deadlock and prevention schemes, then continues into timestamp ordering. Every lecture exercise is worked step by step. Do the 84 questions closed-book, then check the key. Print mode is built in — use the Print / Save as PDF button.</p>
+<h3>How schedules are drawn here</h3><p><code>S(X)</code> = shared/read lock, <code>X(X)</code> = exclusive/write lock, <code>U(X)</code> = unlock, <code>r(X)/w(X)</code> = read/write, <code>C</code> = commit. Subscripts name the transaction: <code>r1(X)</code> is T1 reading X. For timestamp ordering, <code>TS(T)</code> is the transaction timestamp, while <code>read_TS(X)</code> and <code>write_TS(X)</code> are the item badges for its youngest successful reader and writer.</p>
+<ol class="toc"><li><span class="n">01</span><a href="#l1">Where this lecture fits: ACID, the two files, and recovery</a></li><li><span class="n">02</span><a href="#l2">The four concurrency problems</a></li><li><span class="n">03</span><a href="#l3">Recoverable, cascadeless, strict</a></li><li><span class="n">04</span><a href="#l4">Conflict operations: the three-part test</a></li><li><span class="n">05</span><a href="#l5">Serializable schedules and the purpose of concurrency control</a></li><li><span class="n">06</span><a href="#l6">Binary locks</a></li><li><span class="n">07</span><a href="#l7">Shared/exclusive locks, conversion, and the compatibility matrix</a></li><li><span class="n">08</span><a href="#l8">Does locking alone guarantee serializability? No</a></li><li><span class="n">09</span><a href="#l9">Two-phase locking (2PL)</a></li><li><span class="n">10</span><a href="#l10">Applying 2PL — and meeting deadlock</a></li><li><span class="n">11</span><a href="#l11">The four 2PL variations</a></li><li><span class="n">12</span><a href="#l12">What each variation actually guarantees</a></li><li><span class="n">13</span><a href="#l13">Exercise walkthrough: classify TL1, TL2, TL3</a></li><li><span class="n">14</span><a href="#l14">From transaction type to schedule type: intersection</a></li><li><span class="n">15</span><a href="#l15">How 2PL prevents the four problems</a></li><li><span class="n">16</span><a href="#l16">2PL scorecard: pros and cons</a></li><li><span class="n">17</span><a href="#l17">Deadlock detection: wait-for graphs and timeouts</a></li><li><span class="n">18</span><a href="#l18">Deadlock resolution: choosing the victim</a></li><li><span class="n">19</span><a href="#l19">Starvation</a></li><li><span class="n">20</span><a href="#l20">Deadlock prevention: the map of five schemes</a></li><li><span class="n">21</span><a href="#l21">Prevention 1: data-item ordering</a></li><li><span class="n">22</span><a href="#l22">Prevention 2: wait-die</a></li><li><span class="n">23</span><a href="#l23">Prevention 3: wound-wait</a></li><li><span class="n">24</span><a href="#l24">Prevention 4: no-wait</a></li><li><span class="n">25</span><a href="#l25">Prevention 5: cautious-wait</a></li><li><span class="n">26</span><a href="#l26">Which prevention schemes avoid starvation?</a></li><li><span class="n">27</span><a href="#l27">Timestamp ordering: obeying birth order</a></li><li><span class="n">28</span><a href="#l28">read_TS and write_TS: the item badges</a></li><li><span class="n">29</span><a href="#l29">Basic timestamp ordering: two gates</a></li><li><span class="n">30</span><a href="#l30">Basic TO examples S1–S5</a></li><li><span class="n">31</span><a href="#l31">Basic TO scorecard</a></li><li><span class="n">32</span><a href="#l32">Strict timestamp ordering</a></li><li><span class="n">33</span><a href="#l33">Thomas's Write Rule</a></li><li><span class="n">34</span><a href="#l34">Timestamp exercises Sa, Sb, and three transactions</a></li><li><span class="n">35</span><a href="#l35">Exam method, cheat sheet, and dictionary</a></li><li><span class="n">36</span><a href="#quiz">84 questions + interactive quiz</a></li><li><span class="n">37</span><a href="#key">Answers &amp; explanations</a></li></ol></section>
 <section class="sheet chapter" id="l1"><span class="kicker">Lesson 01</span><h2>Where this lecture fits: ACID, the two files, and recovery</h2><p class="src">Week 9 Part I · slides 2–4</p>
 <p class="lead">Concurrency control is the traffic system that lets many transactions run at once without wrecking each other — while still behaving, in effect, as if they had run one at a time.</p>
 <h3>The four promises a valid transaction makes</h3>
@@ -1319,14 +1319,238 @@ write_item(Y); unlock(Y);</pre></div>
 <circle cx="70" cy="145" r="5" fill="#1f7a4d"/><circle cx="580" cy="30" r="5" fill="#1f7a4d"/></svg>
 <figcaption>Same-timestamp restart turns each failure into seniority; without it, every retry starts from zero.</figcaption></figure>
 <div class="box lecture"><span class="tag">From the lecture</span><p>The exam phrasing to listen for is "deadlock-free <b>and</b> starvation-free". Only the two timestamp schemes earn both labels on their own. If a question offers ordering, no-wait, or cautious-wait as the answer to that combined requirement, it is wrong unless the question also adds a fairness mechanism such as FCFS queueing or priority boost for aborted transactions.</p></div>
-</section><section class="sheet chapter" id="l27"><span class="kicker">Lesson 27</span><h2>Exam method, cheat sheet, and dictionary</h2><p class="src">Synthesis of Week 9 Parts I + II</p>
-<h3>How to answer the five recurring question types</h3>
+</section>
+<section class="sheet chapter" id="l27"><span class="kicker">Lesson 27</span><h2>Timestamp ordering: stop asking for locks, start obeying birth order</h2><p class="src">Concurrency Control Lecture 3 · slides 9–12</p>
+<p class="lead">Locking lets transactions negotiate. Timestamp ordering gives every transaction a birth number first — then conflicting operations must respect that order, or somebody restarts.</p>
+<p>The first two lectures built one family of concurrency-control techniques: <b>locking</b>. A transaction asks, waits, upgrades, downgrades, and sometimes deadlocks. The third lecture opens the second family named on the slides: <b>timestamping</b>. The purpose does not change — enforce isolation, protect database consistency, and enforce serializability — but the referee changes. Instead of a lock table deciding who may proceed, each transaction receives a unique, monotonically increasing <b>timestamp</b> when it starts. Smaller means older; larger means younger.</p>
+<div class="formula">TS(T1) &lt; TS(T2) ⇒ the only accepted serial order is T1 → T2<small>Conflicting operations must appear in timestamp order. The reverse order is rejected, even if it happens to be serializable.</small></div>
+<h3>The bridge from deadlock prevention</h3>
+<p>The opening slides revisit data-item ordering, wait-die, wound-wait, no-wait, cautious-wait, and starvation. Those schemes already used age to decide who waits or aborts, but they still revolved around locks. Timestamp ordering removes the lock negotiation: when an operation arrives too late for the serial order promised by its timestamp, the transaction is aborted and restarted. There is no queue of lock waiters, so the circular waiting behind deadlock cannot form.</p>
+<table class="t"><tr><th>Question</th><th>Locking answer</th><th>Timestamp-ordering answer</th></tr>
+<tr><td>Who goes first?</td><td>Whoever obtains the compatible lock</td><td>The older transaction, by timestamp</td></tr>
+<tr><td>What happens on conflict?</td><td>Wait, wound, die, or abort according to the protocol</td><td>Execute only if the operation still fits timestamp order; otherwise abort</td></tr>
+<tr><td>Can deadlock occur?</td><td>Yes, unless a prevention scheme is used</td><td>No lock waiting, so no deadlock in Basic TO</td></tr>
+<tr><td>Which serial schedules are accepted?</td><td>Many serializable orders may be possible</td><td>Only the order fixed by the timestamps</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Timestamp order timeline with older and younger transactions">
+<defs><marker id="s28" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2459a8"/></marker></defs>
+<path d="M55 105 H585" stroke="#2459a8" stroke-width="3" marker-end="url(#s28)"/>
+<circle cx="130" cy="105" r="42" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="130" y="100" text-anchor="middle" font-weight="800">T1</text><text x="130" y="122" text-anchor="middle" font-size="13">TS = 1 · older</text>
+<circle cx="320" cy="105" r="42" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="320" y="100" text-anchor="middle" font-weight="800">T2</text><text x="320" y="122" text-anchor="middle" font-size="13">TS = 2</text>
+<circle cx="510" cy="105" r="42" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="510" y="100" text-anchor="middle" font-weight="800">T3</text><text x="510" y="122" text-anchor="middle" font-size="13">TS = 3 · younger</text>
+<text x="320" y="35" text-anchor="middle" font-weight="700">Accepted serial story: T1 → T2 → T3</text>
+<text x="320" y="185" text-anchor="middle" font-size="13">A conflicting operation that tells the story backwards is too late.</text></svg>
+<figcaption>Picture a queue of birth certificates. Timestamp ordering does not ask who arrived at the item first; it asks whose birth number should have gone first.</figcaption></figure>
+<h3>Worked example: the same conflict, two verdicts</h3>
+<p>Let <code>TS(T1)=1</code> and <code>TS(T2)=2</code>. The pair <code>R1(X); W2(X)</code> tells the story T1 before T2, so it fits. The pair <code>R2(X); W1(X)</code> tells the story T2 before T1. That second story may be perfectly serializable, but it is not the story timestamp ordering promised to enforce, so Basic TO rejects it when <code>W1(X)</code> arrives.</p>
+<div class="box watch"><span class="tag">Watch out</span><p><b>Serializable is not enough.</b> Timestamp ordering is stricter than “find any equivalent serial schedule.” It preselects one serial order — timestamp order — and aborts work that would force a different order.</p></div>
+<div class="box key"><span class="tag">Key idea</span><p>Locking asks, “May I touch this item now?” Timestamp ordering asks, “Would touching it now rewrite the agreed serial history?”</p></div>
+</section>
+<section class="sheet chapter" id="l28"><span class="kicker">Lesson 28</span><h2>read_TS and write_TS: every item remembers its youngest visitor</h2><p class="src">Concurrency Control Lecture 3 · slide 13</p>
+<p class="lead">The algorithm needs only three numbers: the transaction timestamp, the youngest successful reader of the item, and the youngest successful writer.</p>
+<p>Each transaction <code>T</code> receives <code>TS(T)</code> at start. Each data item <code>X</code> stores two pieces of history. <b><code>read_TS(X)</code></b> is the largest timestamp among transactions that have successfully read X — in other words, the youngest successful reader. <b><code>write_TS(X)</code></b> is the largest timestamp among transactions that have successfully written X — the youngest successful writer. In the exercises, both start at 0.</p>
+<table class="t"><tr><th>Stored value</th><th>Meaning</th><th>Updated when</th><th>Memory hook</th></tr>
+<tr><td><code>TS(T)</code></td><td>Birth number of transaction T</td><td>Assigned once when T starts</td><td>Your place in the family photo</td></tr>
+<tr><td><code>read_TS(X)</code></td><td>Youngest successful reader of X</td><td>After a successful read, if TS(T) is larger</td><td>Last young eyes on the page</td></tr>
+<tr><td><code>write_TS(X)</code></td><td>Youngest successful writer of X</td><td>After a successful write</td><td>Last young hand on the page</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 220" role="img" aria-label="Data item X with read timestamp and write timestamp badges">
+<rect x="220" y="35" width="200" height="130" rx="16" fill="#fff" stroke="#2459a8" stroke-width="3"/>
+<text x="320" y="82" text-anchor="middle" font-size="34" font-weight="800">X</text>
+<text x="320" y="112" text-anchor="middle" font-size="13">one data item, two memories</text>
+<rect x="45" y="55" width="145" height="70" rx="12" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="117" y="83" text-anchor="middle" font-weight="800">read_TS(X)</text><text x="117" y="107" text-anchor="middle" font-size="13">youngest reader</text>
+<rect x="450" y="55" width="145" height="70" rx="12" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="522" y="83" text-anchor="middle" font-weight="800">write_TS(X)</text><text x="522" y="107" text-anchor="middle" font-size="13">youngest writer</text>
+<path d="M190 90 H218 M422 90 H448" stroke="#2459a8" stroke-width="2"/>
+<text x="320" y="198" text-anchor="middle" font-size="13">A new operation is compared with these two badges before it may run.</text></svg>
+<figcaption>Draw X as a page with two sticky notes: green for the youngest reader, red for the youngest writer. Every TO rule is a comparison with those notes.</figcaption></figure>
+<h3>Worked example: updating the badges</h3>
+<p>Start with <code>read_TS(X)=0</code> and <code>write_TS(X)=0</code>. T2 reads X, so <code>read_TS(X)</code> becomes 2. T1 then reads X: the read is allowed because no younger transaction has written X, but <code>read_TS(X)</code> stays 2 because it stores the maximum, not the latest arrival. If T3 writes X successfully, <code>write_TS(X)</code> becomes 3. The badges never move backwards.</p>
+<table class="t center"><tr><th>Operation</th><th>read_TS(X) after</th><th>write_TS(X) after</th><th>Why</th></tr>
+<tr><td>start</td><td>0</td><td>0</td><td>Exercise initial state</td></tr>
+<tr><td>R2(X)</td><td>2</td><td>0</td><td>Youngest reader is now T2</td></tr>
+<tr><td>R1(X)</td><td>2</td><td>0</td><td>Older reader does not lower the maximum</td></tr>
+<tr><td>W3(X)</td><td>2</td><td>3</td><td>Youngest writer is now T3</td></tr></table>
+<div class="box nodumb"><span class="tag">No dumb questions</span><dl><dt>Does read_TS remember every reader?</dt><dd>No. Only the youngest successful reader matters, because if a writer is older than that reader, it is already too late.</dd><dt>Does an aborted operation update a badge?</dt><dd>No. The definitions say successfully read or written. An aborted transaction's later operations are skipped in these exercises.</dd></dl></div>
+<div class="box key"><span class="tag">Key idea</span><p>Before judging any operation, write the two badges beside the item. Most TO mistakes are really bookkeeping mistakes.</p></div>
+</section>
+<section class="sheet chapter" id="l29"><span class="kicker">Lesson 29</span><h2>Basic timestamp ordering: two gates, no waiting room</h2><p class="src">Concurrency Control Lecture 3 · slides 14–15</p>
+<p class="lead">A read checks one badge. A write checks both. Fail the check and the transaction aborts immediately.</p>
+<h3>The read gate</h3>
+<p>When transaction T issues <code>R(X)</code>, compare <code>TS(T)</code> with <code>write_TS(X)</code>. If a younger transaction has already written X, then <code>write_TS(X) &gt; TS(T)</code>: T would be reading a value from its future, so T aborts. Otherwise the read executes and <code>read_TS(X)</code> becomes the larger of its old value and <code>TS(T)</code>.</p>
+<h3>The write gate</h3>
+<p>When T issues <code>W(X)</code>, compare <code>TS(T)</code> with both badges. If a younger transaction has already read or written X — <code>read_TS(X) &gt; TS(T)</code> or <code>write_TS(X) &gt; TS(T)</code> — T is too late and aborts. Otherwise the write executes and <code>write_TS(X)=TS(T)</code>.</p>
+<table class="t"><tr><th>Operation</th><th>Abort T when</th><th>Execute when</th><th>Badge update</th></tr>
+<tr><td><code>R(X)</code></td><td><code>write_TS(X) &gt; TS(T)</code></td><td><code>write_TS(X) ≤ TS(T)</code></td><td><code>read_TS(X)=max(read_TS(X),TS(T))</code></td></tr>
+<tr><td><code>W(X)</code></td><td><code>read_TS(X) &gt; TS(T)</code> or <code>write_TS(X) &gt; TS(T)</code></td><td>Both badges are ≤ <code>TS(T)</code></td><td><code>write_TS(X)=TS(T)</code></td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 230" role="img" aria-label="Read and write gates for basic timestamp ordering">
+<rect x="45" y="45" width="250" height="125" rx="14" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/>
+<text x="170" y="78" text-anchor="middle" font-weight="800">READ gate</text>
+<text x="170" y="108" text-anchor="middle" font-size="13">check write_TS only</text>
+<text x="170" y="134" text-anchor="middle" font-size="13">younger writer? abort</text>
+<rect x="345" y="45" width="250" height="125" rx="14" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/>
+<text x="470" y="78" text-anchor="middle" font-weight="800">WRITE gate</text>
+<text x="470" y="108" text-anchor="middle" font-size="13">check read_TS + write_TS</text>
+<text x="470" y="134" text-anchor="middle" font-size="13">younger reader/writer? abort</text>
+<text x="320" y="205" text-anchor="middle" font-size="13">No waiting room: pass the gate or restart.</text></svg>
+<figcaption>Memorize the doors: reading looks for a younger writer; writing looks for any younger visitor.</figcaption></figure>
+<pre class="code">R(X): if write_TS(X) &gt; TS(T) abort T
+      else read; read_TS(X) = max(read_TS(X), TS(T))
+
+W(X): if read_TS(X) &gt; TS(T) or write_TS(X) &gt; TS(T) abort T
+      else write; write_TS(X) = TS(T)</pre>
+<div class="box watch"><span class="tag">Watch out</span><p>The lecture summary says a transaction may proceed when its timestamp is “greater than” the badge. The detailed rule on the previous slide uses the exact boundary: abort only when the badge is <b>greater than</b> TS(T). Equality passes — important when the same transaction reads then writes its own item.</p></div>
+<h3>Worked example: equality is not an enemy</h3>
+<p>T1 reads X, setting <code>read_TS(X)=1</code>. T1 then writes X. The write gate sees <code>read_TS(X)=1</code> and <code>write_TS(X)=0</code>; neither is greater than <code>TS(T1)=1</code>, so the write executes and <code>write_TS(X)=1</code>. A rule written with strict “greater than” on the passing side would wrongly abort a transaction for meeting its own footprint.</p>
+<div class="box key"><span class="tag">Key idea</span><p>Basic TO never makes a transaction wait for a lock. It validates the operation against history and either executes it or aborts the transaction.</p></div>
+</section>
+<section class="sheet chapter" id="l30"><span class="kicker">Lesson 30</span><h2>Basic TO examples S1–S5: simulate the badges, not your intuition</h2><p class="src">Concurrency Control Lecture 3 · slide 16</p>
+<p class="lead">Assume TS(T1)=1, TS(T2)=2, TS(T3)=3, and every badge starts at 0. The verdict comes from the first failed gate.</p>
+<table class="t"><tr><th>Schedule</th><th>Simulation</th><th>Verdict</th></tr>
+<tr><td>S1: R1(X), R2(Y), W2(X), R1(Y)</td><td>read_TS(X)=1, read_TS(Y)=2; W2(X) passes because 1≤2; R1(Y) passes because write_TS(Y)=0</td><td><span class="pill ok">Approved</span></td></tr>
+<tr><td>S2: R2(X), R1(Y), W1(X), R2(Y)</td><td>read_TS(X)=2; W1(X) sees a younger reader, 2&gt;1</td><td><span class="pill no">Abort T1</span></td></tr>
+<tr><td>S3: R1(X), R2(Y), W2(X), W1(Y)</td><td>W2(X) passes; W1(Y) sees read_TS(Y)=2&gt;1</td><td><span class="pill no">Abort T1</span></td></tr>
+<tr><td>S4: W1(X), W2(Y), W2(X), W1(Y)</td><td>write_TS(X) becomes 2; W1(Y) sees write_TS(Y)=2&gt;1</td><td><span class="pill no">Abort T1</span></td></tr>
+<tr><td>S5: R1(X), W2(Y), R3(Y), W3(X), W2(X)</td><td>First four pass; W2(X) sees write_TS(X)=3&gt;2</td><td><span class="pill no">Abort T2</span></td></tr></table>
+<h3>Why S2 is the famous trap</h3>
+<p>S2 is conflict-serializable as T2→T1: T2 reads X before T1 writes X, and T1 reads Y before T2 writes Y. But timestamp order demands T1→T2. Once T2 has read X, T1's later write would place T1 after T2 in the conflict story, so Basic TO aborts T1. The algorithm sacrifices some serializable schedules to enforce one predetermined order.</p>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="S2 serializable order rejected by timestamp ordering">
+<rect x="55" y="45" width="230" height="95" rx="14" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/>
+<text x="170" y="82" text-anchor="middle" font-weight="800">Serializable story</text><text x="170" y="112" text-anchor="middle">T2 → T1</text>
+<rect x="355" y="45" width="230" height="95" rx="14" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/>
+<text x="470" y="82" text-anchor="middle" font-weight="800">Timestamp story</text><text x="470" y="112" text-anchor="middle">T1 → T2 only</text>
+<text x="320" y="180" text-anchor="middle" font-size="13">S2 tells the left story, so Basic TO rejects it.</text></svg>
+<figcaption>S2 is not “wrong” as a schedule; it is simply telling the wrong serial story for these timestamps.</figcaption></figure>
+<h3>S5 and cascading rollback</h3>
+<p>In S5, T3 reads Y after T2 writes Y but before any commit is shown. Later W2(X) fails because T3 has already written X, so T2 aborts. If T2's write to Y is rolled back, T3 has read a value that disappears; T3 must also roll back. That is the cascading-rollback weakness of Basic TO: it enforces timestamp order, but it does not stop a transaction from reading uncommitted data.</p>
+<table class="t center"><tr><th>Step</th><th>Operation</th><th>Decisive badge</th><th>Result</th></tr>
+<tr><td>1</td><td>R1(X)</td><td>write_TS(X)=0</td><td>Pass; read_TS(X)=1</td></tr>
+<tr><td>2</td><td>W2(Y)</td><td>read_TS(Y)=0, write_TS(Y)=0</td><td>Pass; write_TS(Y)=2</td></tr>
+<tr><td>3</td><td>R3(Y)</td><td>write_TS(Y)=2≤3</td><td>Pass; read_TS(Y)=3</td></tr>
+<tr><td>4</td><td>W3(X)</td><td>read_TS(X)=1≤3</td><td>Pass; write_TS(X)=3</td></tr>
+<tr><td>5</td><td>W2(X)</td><td>write_TS(X)=3&gt;2</td><td>Abort T2; T3 may cascade</td></tr></table>
+<div class="box brain"><span class="tag">Brain power</span><p>Do not scan a TO schedule looking only for conflict cycles. Simulate left to right and stop at the first failed gate; later operations of an aborted transaction do not rescue it.</p></div>
+</section>
+<section class="sheet chapter" id="l31"><span class="kicker">Lesson 31</span><h2>Basic TO scorecard: deadlock-free, but not recovery-proof</h2><p class="src">Concurrency Control Lecture 3 · slide 17</p>
+<p class="lead">The slide asks five questions. Two answers are gifts; three are warnings.</p>
+<table class="t"><tr><th>Property</th><th>Basic TO verdict</th><th>Reason</th></tr>
+<tr><td>Serializability</td><td><span class="pill ok">Guaranteed</span></td><td>Conflicting operations are forced into timestamp order</td></tr>
+<tr><td>Deadlock</td><td><span class="pill ok">Deadlock-free</span></td><td>Transactions do not wait for locks; they execute or abort</td></tr>
+<tr><td>Recoverability</td><td><span class="pill no">Not guaranteed</span></td><td>A reader may commit before the writer it read from</td></tr>
+<tr><td>Cascading abort</td><td><span class="pill no">Possible</span></td><td>Reading uncommitted data creates a rollback chain</td></tr>
+<tr><td>Starvation</td><td><span class="pill no">Possible</span></td><td>A transaction can repeatedly arrive too late and restart</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 215" role="img" aria-label="Basic timestamp ordering scorecard with two strengths and three warnings">
+<rect x="45" y="45" width="255" height="115" rx="14" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/>
+<text x="172" y="82" text-anchor="middle" font-weight="800">Two gifts</text>
+<text x="172" y="112" text-anchor="middle" font-size="13">serializable · deadlock-free</text>
+<rect x="340" y="45" width="255" height="115" rx="14" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/>
+<text x="467" y="82" text-anchor="middle" font-weight="800">Three warnings</text>
+<text x="467" y="112" text-anchor="middle" font-size="13">recovery · cascade · starvation</text>
+<text x="320" y="192" text-anchor="middle" font-size="13">Basic TO controls order, not commit safety.</text></svg>
+<figcaption>Remember the scorecard as “order yes, recovery no.” Strict TO exists to repair the recovery side.</figcaption></figure>
+<h3>Why recoverability can fail</h3>
+<p>Suppose T1 writes X, T2 reads X, and T2 commits before T1 commits. Basic TO's badges do not forbid that commit order. If T1 later aborts, T2 has committed after reading a value that never became durable history. The schedule is not recoverable, and if T2 is forced to roll back before commit, the abort cascades.</p>
+<h3>Why starvation can still happen</h3>
+<p>Deadlock-free does not mean everyone eventually succeeds. A long transaction may repeatedly perform an operation after a younger transaction has touched the same item, fail the gate, restart, and meet the same fate. The lecture's question marks are therefore real exam traps: no waiting removes deadlock, but repeated aborts can still starve a transaction.</p>
+<div class="box watch"><span class="tag">Watch out</span><p>Do not write “Basic TO guarantees strict schedules.” It does not delay reads or writes until the previous writer commits. That extra delay is exactly what Strict TO adds.</p></div>
+<div class="box key"><span class="tag">Key idea</span><p>Basic TO is an ordering machine, not a recovery machine.</p></div>
+</section>
+<section class="sheet chapter" id="l32"><span class="kicker">Lesson 32</span><h2>Strict timestamp ordering: Basic TO plus a waiting room for uncommitted writes</h2><p class="src">Concurrency Control Lecture 3 · slide 18</p>
+<p class="lead">Strict TO keeps the Basic gates, then delays an operation that would touch an item whose youngest writer has not committed or aborted yet.</p>
+<p>Strict TO assumes Basic TO. First, the operation must pass the Basic read or write gate; a too-late operation still aborts. Then comes the strictness check: if T issues <code>R(X)</code> or <code>W(X)</code>, <code>TS(T) &gt; write_TS(X)</code>, and the transaction that produced that write — the one with timestamp <code>write_TS(X)</code> — is still active, delay T until that writer commits or aborts. If the writer has already committed, there is nothing to wait for.</p>
+<div class="formula">Basic gate first. Strict delay second.<small>Abort means “too late for timestamp order.” Delay means “right order, but the previous writer has not finished.”</small></div>
+<table class="t"><tr><th>Situation</th><th>Basic TO</th><th>Strict TO</th></tr>
+<tr><td>Younger writer already wrote X; older T reads X</td><td>Abort T</td><td>Abort T — Basic gate still applies</td></tr>
+<tr><td>Older writer wrote X and is uncommitted; younger T reads X</td><td>Read immediately</td><td>Delay until writer commits/aborts</td></tr>
+<tr><td>Older writer wrote X and committed; younger T reads X</td><td>Read</td><td>Read</td></tr>
+<tr><td>Younger reader already read X; older T writes X</td><td>Abort T</td><td>Abort T</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 225" role="img" aria-label="Strict timestamp ordering waiting room before reading uncommitted data">
+<rect x="45" y="55" width="155" height="95" rx="14" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/>
+<text x="122" y="92" text-anchor="middle" font-weight="800">W2(Y)</text><text x="122" y="118" text-anchor="middle" font-size="13">T2 not committed</text>
+<rect x="245" y="55" width="155" height="95" rx="14" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/>
+<text x="322" y="92" text-anchor="middle" font-weight="800">Waiting room</text><text x="322" y="118" text-anchor="middle" font-size="13">R3(Y) delayed</text>
+<rect x="445" y="55" width="155" height="95" rx="14" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/>
+<text x="522" y="92" text-anchor="middle" font-weight="800">C2 / A2</text><text x="522" y="118" text-anchor="middle" font-size="13">then R3(Y) runs</text>
+<path d="M200 102 H242 M400 102 H442" stroke="#2459a8" stroke-width="2"/>
+<text x="320" y="192" text-anchor="middle" font-size="13">Strictness is a pause, not an abort.</text></svg>
+<figcaption>Picture R3 sitting outside Y's door until T2 either commits the value or takes it away by aborting.</figcaption></figure>
+<h3>Lecture schedule, executed strictly</h3>
+<p>For <code>R1(X); W2(Y); R3(Y); W3(X); W2(X)</code>, R3(Y) passes the Basic read gate because <code>write_TS(Y)=2≤3</code>, but T2 has not committed, so Strict TO delays R3(Y). T3's later W3(X) cannot jump ahead of its own delayed read. T2 may continue with W2(X) and commit; only then do R3(Y) and W3(X) proceed. A strict execution is therefore <code>R1(X); W2(Y); W2(X); C2; R3(Y); W3(X); C3</code>, with C1 placed before the end as appropriate.</p>
+<div class="box lecture"><span class="tag">Lecture check</span><p>The slide's rearranged schedule <code>R1(X); C1; W2(Y); W2(X); C2; R3(Y); W3(X)</code> shows the same point: the read of Y waits until after C2. Do not let W3(X) sneak past the delayed R3(Y) inside T3.</p></div>
+<div class="box key"><span class="tag">Key idea</span><p>Strict TO produces strict, conflict-serializable schedules: no transaction reads or overwrites an uncommitted write, so recovery is easy and cascading rollback is avoided.</p></div>
+</section>
+<section class="sheet chapter" id="l33"><span class="kicker">Lesson 33</span><h2>Thomas's Write Rule: ignore the obsolete letter, abort the dangerous one</h2><p class="src">Concurrency Control Lecture 3 · slide 19</p>
+<p class="lead">Thomas's Write Rule changes only the write gate. A late write that nobody younger has read may be skipped instead of aborting its transaction.</p>
+<p>Basic TO aborts T when it tries to write X after a younger transaction has written X. But if no younger transaction has read the old value, T's late write is already obsolete: the younger write has overwritten the story, so performing T's write would move history backwards, while ignoring it leaves the younger value in place. Thomas's Write Rule therefore <b>continues without performing the write</b> in that case. The read check remains the Basic read check.</p>
+<table class="t"><tr><th>Write situation for T issuing W(X)</th><th>Decision</th><th>Reason</th></tr>
+<tr><td><code>TS(T) &lt; read_TS(X)</code></td><td><span class="pill no">Abort T</span></td><td>A younger transaction already read the value T wanted to replace</td></tr>
+<tr><td><code>read_TS(X) ≤ TS(T) &lt; write_TS(X)</code></td><td><span class="pill ok">Ignore W(X)</span></td><td>A younger write already superseded it; skipping is safe</td></tr>
+<tr><td><code>TS(T) ≥ read_TS(X)</code> and <code>TS(T) ≥ write_TS(X)</code></td><td><span class="pill ok">Execute W(X)</span></td><td>Normal Basic TO pass; set write_TS(X)=TS(T)</td></tr></table>
+<div class="box watch"><span class="tag">Watch out</span><p>Check the reader first. If both a younger reader and a younger writer exist, the answer is <b>abort</b>, not ignore. “Ignore” is only for an obsolete write that no younger transaction has read.</p></div>
+<figure class="figure"><svg viewBox="0 0 640 225" role="img" aria-label="Thomas write rule obsolete letter ignored while dangerous write aborts">
+<rect x="45" y="50" width="255" height="110" rx="14" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/>
+<text x="172" y="86" text-anchor="middle" font-weight="800">Obsolete letter</text>
+<text x="172" y="114" text-anchor="middle" font-size="13">younger write exists</text>
+<text x="172" y="136" text-anchor="middle" font-size="13">no younger reader → ignore</text>
+<rect x="340" y="50" width="255" height="110" rx="14" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/>
+<text x="467" y="86" text-anchor="middle" font-weight="800">Dangerous letter</text>
+<text x="467" y="114" text-anchor="middle" font-size="13">younger reader exists</text>
+<text x="467" y="136" text-anchor="middle" font-size="13">history was read → abort</text>
+<text x="320" y="196" text-anchor="middle" font-size="13">Thomas throws away only mail nobody has opened.</text></svg>
+<figcaption>An obsolete write is an old letter arriving after a newer edition. If nobody younger read the old page, bin the letter; if somebody did, abort.</figcaption></figure>
+<h3>Lecture example</h3>
+<p>For <code>W1(X), W2(Y), W2(X), W1(Y), R1(X)</code> with TS(T1)=1 and TS(T2)=2: W1(X) sets write_TS(X)=1; W2(Y) sets write_TS(Y)=2; W2(X) passes and sets write_TS(X)=2. Then W1(Y) is obsolete because write_TS(Y)=2&gt;1 and read_TS(Y)=0, so it is ignored and T1 continues. Finally R1(X) fails the unchanged read gate because write_TS(X)=2&gt;1, so T1 aborts.</p>
+<table class="t center"><tr><th>Operation</th><th>Badges before</th><th>Decision</th></tr>
+<tr><td>W1(X)</td><td>read_TS(X)=0, write_TS(X)=0</td><td>Execute</td></tr>
+<tr><td>W2(Y)</td><td>read_TS(Y)=0, write_TS(Y)=0</td><td>Execute</td></tr>
+<tr><td>W2(X)</td><td>read_TS(X)=0, write_TS(X)=1</td><td>Execute</td></tr>
+<tr><td>W1(Y)</td><td>read_TS(Y)=0, write_TS(Y)=2</td><td>Ignore</td></tr>
+<tr><td>R1(X)</td><td>write_TS(X)=2</td><td>Abort T1</td></tr></table>
+<p>Because an ignored write disappears from the conflict story, Thomas's Write Rule does <b>not</b> enforce conflict serializability. It rejects fewer writes and can accept schedules that Basic TO would abort.</p>
+<div class="box key"><span class="tag">Key idea</span><p>Younger reader ⇒ abort. Younger writer only ⇒ ignore. Neither ⇒ execute.</p></div>
+</section>
+<section class="sheet chapter" id="l34"><span class="kicker">Lesson 34</span><h2>Timestamp exercises Sa, Sb, and the three-transaction test</h2><p class="src">Concurrency Control Lecture 3 · slides 20–22</p>
+<p class="lead">These exercises reward one habit: write the badges after every operation and stop at the first abort, delay, or ignore.</p>
+<h3>Sa: the abort happens earlier than the slide suggests</h3>
+<p><code>Sa: r1(X); r2(X); w1(X); r1(Y); w2(X); c2; w1(Y); c1</code>, with TS(T1)=1 and TS(T2)=2. After r1(X) and r2(X), <code>read_TS(X)=2</code>. Therefore w1(X) immediately fails the Basic write gate because a younger transaction has read X. T1 aborts there; its later operations are skipped. Strict TO cannot rescue Sa, because Strict TO assumes Basic TO. Even the slide's rearranged version still contains r2(X) before w1(X), so it still fails Basic TO.</p>
+<table class="t center"><tr><th>Step</th><th>Operation</th><th>Result</th></tr>
+<tr><td>1</td><td>r1(X)</td><td>Pass; read_TS(X)=1</td></tr>
+<tr><td>2</td><td>r2(X)</td><td>Pass; read_TS(X)=2</td></tr>
+<tr><td>3</td><td>w1(X)</td><td>Abort T1: read_TS(X)=2&gt;1</td></tr>
+<tr><td>4</td><td>w2(X); c2</td><td>T2 may proceed; T1 operations are skipped</td></tr></table>
+<div class="box lecture"><span class="tag">Lecture check</span><p>Sa is the correction to remember: do not jump ahead to w2(X). The first failed gate is w1(X), and Strict TO never approves a schedule that Basic TO already rejects.</p></div>
+<h3>Sb: Basic and Thomas approve, Strict delays</h3>
+<p><code>Sb: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; w1(Y); c1</code>. Basic TO approves every operation: w1(X) passes by equality, r2(X) reads the value written by T1, w2(X) passes because read_TS(X)=2 and write_TS(X)=1, and w1(Y) passes because Y has not been touched by T2. Thomas's Write Rule also approves; no write needs to be ignored. Strict TO rejects the schedule as written because r2(X) — and later w2(X) — must wait until T1 commits or aborts. A strict rearrangement is <code>r1(X); w1(X); r1(Y); w1(Y); c1; r2(X); w2(X); c2</code>.</p>
+<table class="t"><tr><th>Algorithm</th><th>Sb verdict</th><th>Decisive point</th></tr>
+<tr><td>Basic TO</td><td><span class="pill ok">Approved</span></td><td>Every badge comparison passes</td></tr>
+<tr><td>Strict TO</td><td><span class="pill no">Rejected as written</span></td><td>T2 touches X before T1 commits</td></tr>
+<tr><td>Thomas + Basic</td><td><span class="pill ok">Approved</span></td><td>No obsolete write; read gate unchanged</td></tr></table>
+<h3>Three transactions under Thomas's Write Rule</h3>
+<p>Initial badges are 0 and TS(T1)=1, TS(T2)=2, TS(T3)=3 for <code>s1; s2; s3; r1(X); w2(Y); w2(X); r3(Z); w3(Y); w1(Y); w1(Z)</code>.</p>
+<table class="t center"><tr><th>Operation</th><th>Decision</th><th>Badge after</th></tr>
+<tr><td>r1(X)</td><td>Allowed</td><td>read_TS(X)=1</td></tr>
+<tr><td>w2(Y)</td><td>Allowed</td><td>write_TS(Y)=2</td></tr>
+<tr><td>w2(X)</td><td>Allowed</td><td>write_TS(X)=2</td></tr>
+<tr><td>r3(Z)</td><td>Allowed</td><td>read_TS(Z)=3</td></tr>
+<tr><td>w3(Y)</td><td>Allowed</td><td>write_TS(Y)=3</td></tr>
+<tr><td>w1(Y)</td><td>Ignored: younger writer, no younger reader</td><td>write_TS(Y) stays 3</td></tr>
+<tr><td>w1(Z)</td><td>Abort T1: read_TS(Z)=3&gt;1</td><td>—</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 215" role="img" aria-label="Exercise decision path abort delay ignore execute">
+<rect x="35" y="55" width="130" height="85" rx="12" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-weight="800">ABORT</text><text x="100" y="116" text-anchor="middle" font-size="12">too late</text>
+<rect x="185" y="55" width="130" height="85" rx="12" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="250" y="92" text-anchor="middle" font-weight="800">DELAY</text><text x="250" y="116" text-anchor="middle" font-size="12">strict only</text>
+<rect x="335" y="55" width="130" height="85" rx="12" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="400" y="92" text-anchor="middle" font-weight="800">IGNORE</text><text x="400" y="116" text-anchor="middle" font-size="12">Thomas only</text>
+<rect x="485" y="55" width="130" height="85" rx="12" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="550" y="92" text-anchor="middle" font-weight="800">EXECUTE</text><text x="550" y="116" text-anchor="middle" font-size="12">gate passed</text>
+<text x="320" y="182" text-anchor="middle" font-size="13">Every TO exercise is a sequence of these four stamps.</text></svg>
+<figcaption>Stamp each operation before moving on. The first ABORT ends that transaction; DELAY and IGNORE belong to different variants.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Sa fails Basic at w1(X). Sb passes Basic/Thomas but not Strict as written. The three-transaction schedule shows Thomas ignoring w1(Y), then aborting T1 at w1(Z).</p></div>
+</section>
+</section><section class="sheet chapter" id="l35"><span class="kicker">Lesson 35</span><h2>Exam method, cheat sheet, and dictionary</h2><p class="src">Synthesis of Week 9 Parts I + II + Lecture 3</p>
+<h3>How to answer the six recurring question types</h3>
 <div class="flow">
 <div class="step"><b>1</b><span><b>"Classify this locking."</b> Check in order: all locks before first unlock? (Basic) → all locks before first operation? (Conservative) → X unlocks only after C/A? (Strict) → all unlocks only after C/A? (Rigorous). List every label that holds.</span></div><div class="arrow">↓</div>
 <div class="step"><b>2</b><span><b>"What type is this schedule?"</b> Classify each transaction separately, then intersect the label sets.</span></div><div class="arrow">↓</div>
 <div class="step"><b>3</b><span><b>"Is there deadlock?"</b> Build the wait-for graph (holder → waiter edges as Ti waits-for Tj). Cycle = deadlock.</span></div><div class="arrow">↓</div>
 <div class="step"><b>4</b><span><b>"What happens under wait-die / wound-wait?"</b> Compare requester timestamp with holder timestamp. Smaller = older. Apply the scheme's table, restart victims with the same timestamp.</span></div><div class="arrow">↓</div>
 <div class="step"><b>5</b><span><b>"Which problems does this variant prevent?"</b> Basic: lost update + unrepeatable read. Strict/Rigorous: all four + cascading rollback.</span></div>
+<div class="arrow">↓</div>
+<div class="step"><b>6</b><span><b>"What happens under timestamp ordering?"</b> Write TS(T), read_TS(X), and write_TS(X) before every operation. Basic: abort on a younger badge. Strict: also delay for an uncommitted writer. Thomas: ignore only an obsolete write with no younger reader.</span></div>
 </div>
 <h3>Cheat sheet</h3>
 <table class="t"><tr><th>Fact</th><th>Statement</th></tr>
@@ -1337,7 +1561,11 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>Strict-schedule guarantee</td><td>Strict and Rigorous 2PL only.</td></tr>
 <tr><td>Most practical</td><td>Strict 2PL (+ deadlock handling).</td></tr>
 <tr><td>Victim choice</td><td>Younger, fewer updates; avoid old/heavy transactions.</td></tr>
-<tr><td>Starvation-safe prevention</td><td>Wait-die and wound-wait (same-timestamp restart).</td></tr></table>
+<tr><td>Starvation-safe prevention</td><td>Wait-die and wound-wait (same-timestamp restart).</td></tr>
+<tr><td>Basic TO read</td><td>Abort if write_TS(X) &gt; TS(T); equality passes.</td></tr>
+<tr><td>Basic TO write</td><td>Abort if read_TS(X) &gt; TS(T) or write_TS(X) &gt; TS(T).</td></tr>
+<tr><td>Strict TO</td><td>Basic gates plus delay until the previous writer commits/aborts.</td></tr>
+<tr><td>Thomas's Write Rule</td><td>Younger reader ⇒ abort; younger writer only ⇒ ignore; neither ⇒ execute.</td></tr></table>
 <h3>Dictionary</h3>
 <table class="t"><tr><th>Term</th><th>Meaning in this lecture</th></tr>
 <tr><td>Lock point</td><td>The moment a transaction holds its maximum set of locks; boundary between growing and shrinking.</td></tr>
@@ -1345,16 +1573,21 @@ write_item(Y); unlock(Y);</pre></div>
 <tr><td>Wound</td><td>An older transaction forcing a younger holder to abort (wound-wait).</td></tr>
 <tr><td>Die</td><td>A younger requester aborting itself instead of waiting (wait-die).</td></tr>
 <tr><td>Blocked</td><td>Waiting for a lock held by another transaction.</td></tr>
-<tr><td>ReadsCount</td><td>Lock-table field counting how many transactions hold a shared lock on an item.</td></tr></table>
+<tr><td>ReadsCount</td><td>Lock-table field counting how many transactions hold a shared lock on an item.</td></tr>
+<tr><td>read_TS(X)</td><td>Youngest successful reader of X.</td></tr>
+<tr><td>write_TS(X)</td><td>Youngest successful writer of X.</td></tr>
+<tr><td>Obsolete write</td><td>A late write superseded by a younger write and not read by a younger transaction; Thomas ignores it.</td></tr></table>
 
 <h3>How to attack an exam question: the decision table</h3>
-<p>Most Week 9 questions are one of a handful of shapes in different costumes. Before computing anything, classify the question itself — the table maps each shape to its first move, the exact check to run, and the trap that costs marks. The first row whose trigger matches tells you which machinery to switch on.</p>
+<p>Most Week 9 and Lecture 3 questions are one of a handful of shapes in different costumes. Before computing anything, classify the question itself — the table maps each shape to its first move, the exact check to run, and the trap that costs marks. The first row whose trigger matches tells you which machinery to switch on.</p>
 <table class="t"><tr><th>If the question gives you…</th><th>First move</th><th>Decisive check</th><th>Classic trap</th></tr>
 <tr><td>A lock/unlock sequence for one transaction</td><td>Mark the lock point (first unlock)</td><td>Any lock after it? → not Basic. All locks before first op? → Conservative. X unlocks after C/A only? → Strict. All unlocks after C/A? → Rigorous</td><td>Stopping at the first matching label — list <i>every</i> label that holds</td></tr>
 <tr><td>A schedule with several transactions</td><td>Classify each transaction separately</td><td>Schedule type = intersection of the per-transaction label sets</td><td>Labelling the whole schedule from one transaction's behaviour</td></tr>
 <tr><td>Requests and holders, "is there deadlock?"</td><td>Draw the wait-for graph (waiter → holder)</td><td>A directed cycle exists ⟺ deadlock</td><td>Reversing edge direction, then "finding" a cycle that is not there</td></tr>
 <tr><td>Timestamps + a conflict, "what happens?"</td><td>Write TS(requester) and TS(holder) side by side</td><td>Wait-die: older waits, younger dies. Wound-wait: older wounds, younger waits. Victim restarts with same TS</td><td>Comparing from the holder's side, or giving the victim a fresh timestamp</td></tr>
 <tr><td>"Which problems does variant X prevent?"</td><td>Ask: are X locks held to commit?</td><td>Basic: lost update + unrepeatable read only. Strict/Rigorous: all four + no cascading rollback</td><td>Crediting Basic 2PL with preventing dirty reads — it does not</td></tr>
+<tr><td>A TO schedule with timestamps</td><td>Simulate badges left to right</td><td>Read checks write_TS; write checks both badges; stop at first abort</td><td>Calling a serializable schedule approved when it reverses timestamp order</td></tr>
+<tr><td>Strict TO or Thomas wording</td><td>Separate delay from ignore</td><td>Strict delays for uncommitted writer; Thomas ignores obsolete write only with no younger reader</td><td>Ignoring a write after a younger reader — that aborts</td></tr>
 <tr><td>"Pick a scheme: deadlock-free and starvation-free"</td><td>Reach for a timestamp scheme</td><td>Wait-die or wound-wait (same-timestamp restart = aging)</td><td>Choosing no-wait or cautious-wait — deadlock-free, but no aging</td></tr></table>
 <p><b>Takeaway:</b> classify the question before you calculate — every Week 9 question type has one decisive check, and doing that check in writing beats reasoning from memory under time pressure.</p>
 <figure class="figure"><svg viewBox="0 0 640 200" role="img" aria-label="Exam question triage flowchart">
@@ -1369,7 +1602,7 @@ write_item(Y); unlock(Y);</pre></div>
 <figcaption>Triage first, compute second: the question's shape selects the tool.</figcaption></figure>
 <div class="box key"><span class="tag">Key idea</span><p>Budget your minutes like locks: spend them in order and never go back. A reliable split is one minute classifying the question, the bulk of the time on the single decisive check (written out — graph drawn, timestamps compared, lock point marked), and thirty seconds re-reading for the trap in the right-hand column. Graders reward visible method: a correct graph with a slipped final word still earns most of the marks.</p></div>
 </section>
-<section class="sheet chapter" id="quiz"><span class="kicker">Practice</span><h2>60 questions</h2><p class="lead">Try them closed-book first. The interactive quiz below the written set covers the multiple-choice questions with instant feedback; full explanations are in the answer key.</p>
+<section class="sheet chapter" id="quiz"><span class="kicker">Practice</span><h2>84 questions</h2><p class="lead">Try them closed-book first. The interactive quiz below the written set covers all multiple-choice questions, including timestamp ordering, with instant feedback; full explanations are in the answer key.</p>
 <h3>Part A · True or False (1–15)</h3>
 <div class="q"><span class="qn">1</span>A binary lock allows many readers to hold the same item at once. <span class="tf">T / F</span></div>
 <div class="q"><span class="qn">2</span>In shared/exclusive locking, S is compatible with S. <span class="tf">T / F</span></div>
@@ -1434,7 +1667,35 @@ write_item(Y); unlock(Y);</pre></div>
 <div class="q"><span class="qn">58</span>Wait-die with TS(T1)=1,TS(T2)=2,TS(T3)=3. T2 wants X (S-held by T1); T1 wants Z (X-held by T3). Outcomes?<div class="lines"></div><div class="lines"></div></div>
 <div class="q"><span class="qn">59</span>Wound-wait, same timestamps/requests as previous question. Outcomes?<div class="lines"></div><div class="lines"></div></div>
 <div class="q"><span class="qn">60</span>Items A=1,B=2. T1 locks B then requests A; T2 locks A then requests B. Ordering verdict?<div class="lines"></div><div class="lines"></div></div>
-<h3>Interactive quiz — Part B with instant feedback</h3><div id="iquiz"></div><div id="scorebar" class="no-print"><span>Score: <b id="sc">0</b> / <span id="st">0</span> answered</span><button class="print-btn" id="sreset" type="button">Reset quiz</button></div>
+<h3>Timestamp Ordering · True or False (61–68)</h3>
+<div class="q"><span class="qn">61</span>Smaller timestamp means older transaction. <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">62</span>Basic TO accepts every conflict-serializable schedule. <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">63</span>read_TS(X) stores the youngest successful reader of X. <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">64</span>A Basic TO read aborts when write_TS(X) is greater than TS(T). <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">65</span>Basic TO guarantees recoverable schedules. <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">66</span>Strict TO delays access to an item whose youngest writer is still uncommitted. <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">67</span>Thomas's Write Rule ignores a late write even when a younger transaction already read the item. <span class="tf">T / F</span></div>
+<div class="q"><span class="qn">68</span>Thomas's Write Rule enforces conflict serializability. <span class="tf">T / F</span></div>
+<h3>Timestamp Ordering · Multiple choice (69–76)</h3>
+<div class="q"><span class="qn">69</span>TS(T1)=1 and TS(T2)=2. Which serial order does TO enforce?<ol class="opts"><li data-l="A">T2 → T1</li><li data-l="B">T1 → T2</li><li data-l="C">Either order</li><li data-l="D">No serial order</li></ol></div>
+<div class="q"><span class="qn">70</span>T with TS=2 reads X where write_TS(X)=3. Basic TO:<ol class="opts"><li data-l="A">Executes the read</li><li data-l="B">Delays T</li><li data-l="C">Aborts T</li><li data-l="D">Ignores the read</li></ol></div>
+<div class="q"><span class="qn">71</span>T with TS=2 writes X where read_TS(X)=1 and write_TS(X)=1. Basic TO:<ol class="opts"><li data-l="A">Aborts T</li><li data-l="B">Executes and sets write_TS(X)=2</li><li data-l="C">Ignores the write</li><li data-l="D">Delays T forever</li></ol></div>
+<div class="q"><span class="qn">72</span>Which property does Basic TO guarantee?<ol class="opts"><li data-l="A">Recoverability</li><li data-l="B">No cascading abort</li><li data-l="C">Deadlock freedom</li><li data-l="D">No starvation</li></ol></div>
+<div class="q"><span class="qn">73</span>Strict TO differs from Basic TO because it:<ol class="opts"><li data-l="A">Uses locks</li><li data-l="B">Delays access until the previous writer commits or aborts</li><li data-l="C">Ignores obsolete writes</li><li data-l="D">Removes timestamps</li></ol></div>
+<div class="q"><span class="qn">74</span>Thomas's Write Rule: TS(T)=1, read_TS(X)=0, write_TS(X)=3. W(X) is:<ol class="opts"><li data-l="A">Executed</li><li data-l="B">Delayed</li><li data-l="C">Ignored</li><li data-l="D">Converted to a read</li></ol></div>
+<div class="q"><span class="qn">75</span>Thomas's Write Rule: TS(T)=1, read_TS(X)=2, write_TS(X)=3. W(X) causes:<ol class="opts"><li data-l="A">Ignore</li><li data-l="B">Abort T</li><li data-l="C">Execute</li><li data-l="D">Delay only</li></ol></div>
+<div class="q"><span class="qn">76</span>In Sa, r1(X); r2(X); w1(X), the first failure is:<ol class="opts"><li data-l="A">r1(X)</li><li data-l="B">r2(X)</li><li data-l="C">w1(X), because read_TS(X)=2</li><li data-l="D">No failure</li></ol></div>
+<h3>Timestamp Ordering · Written (77–80)</h3>
+<div class="q"><span class="qn">77</span>Define read_TS(X) and write_TS(X).<div class="lines"></div><div class="lines"></div></div>
+<div class="q"><span class="qn">78</span>State the Basic TO read and write rules, including equality.<div class="lines"></div><div class="lines"></div></div>
+<div class="q"><span class="qn">79</span>Why can Basic TO reject a serializable schedule? Use S2.<div class="lines"></div><div class="lines"></div></div>
+<div class="q"><span class="qn">80</span>Contrast Strict TO delay with Thomas's Write Rule ignore.<div class="lines"></div><div class="lines"></div></div>
+<h3>Timestamp Ordering · Practical (81–84)</h3>
+<div class="q"><span class="qn">81</span>Basic TO, TS(T1)=1, TS(T2)=2: R2(X); R1(Y); W1(X); R2(Y). Verdict?<div class="lines"></div><div class="lines"></div></div>
+<div class="q"><span class="qn">82</span>Basic TO, TS(T1)=1, TS(T2)=2, TS(T3)=3: R1(X); W2(Y); R3(Y); W3(X); W2(X). Verdict and recovery risk?<div class="lines"></div><div class="lines"></div></div>
+<div class="q"><span class="qn">83</span>Sb: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; w1(Y); c1. Compare Basic, Strict, and Thomas.<div class="lines"></div><div class="lines"></div></div>
+<div class="q"><span class="qn">84</span>Thomas, initial badges 0, TS(T1)=1, TS(T2)=2, TS(T3)=3: r1(X); w2(Y); w2(X); r3(Z); w3(Y); w1(Y); w1(Z). Stamp every operation.<div class="lines"></div><div class="lines"></div></div>
+<h3>Interactive quiz — multiple choice with instant feedback</h3><div id="iquiz"></div><div id="scorebar" class="no-print"><span>Score: <b id="sc">0</b> / <span id="st">0</span> answered</span><button class="print-btn" id="sreset" type="button">Reset quiz</button></div>
 </section>
 <section class="sheet chapter" id="key"><span class="kicker">Answer key</span><h2>Answers &amp; explanations</h2>
 <h3>Part A · True / False</h3>
@@ -1501,6 +1762,34 @@ write_item(Y); unlock(Y);</pre></div>
 <div class="ans"><span class="qn">58</span>T2 is younger than holder T1, so T2 dies. T1 is older than holder T3, so T1 waits.</div>
 <div class="ans"><span class="qn">59</span>T2 younger requester waits for T1. T1 older requester wounds T3 (T3 aborts, restarts with same timestamp).</div>
 <div class="ans"><span class="qn">60</span>Violates ordering (B before A for T1) and can deadlock. Under ordering both must take A first, so T2 simply waits for A.</div>
+<h3>Timestamp Ordering · True / False</h3>
+<div class="ans"><span class="qn">61</span><b class="a">True.</b> Timestamps increase with start time, so the smaller value is older.</div>
+<div class="ans"><span class="qn">62</span><b class="a">False.</b> It accepts only schedules consistent with timestamp order; S2 is serializable but rejected.</div>
+<div class="ans"><span class="qn">63</span><b class="a">True.</b> It is the maximum timestamp among successful readers.</div>
+<div class="ans"><span class="qn">64</span><b class="a">True.</b> A younger writer means T would read from its future.</div>
+<div class="ans"><span class="qn">65</span><b class="a">False.</b> A reader can commit before the writer it read from.</div>
+<div class="ans"><span class="qn">66</span><b class="a">True.</b> That delay is what makes schedules strict.</div>
+<div class="ans"><span class="qn">67</span><b class="a">False.</b> A younger reader forces abort; ignore requires no younger reader.</div>
+<div class="ans"><span class="qn">68</span><b class="a">False.</b> Ignoring obsolete writes breaks strict conflict-order enforcement.</div>
+<h3>Timestamp Ordering · Multiple choice</h3>
+<div class="ans"><span class="qn">69</span><b class="a">B) T1 → T2.</b> Smaller timestamp goes first.</div>
+<div class="ans"><span class="qn">70</span><b class="a">C) Aborts T.</b> write_TS(X)=3 is greater than TS(T)=2.</div>
+<div class="ans"><span class="qn">71</span><b class="a">B) Executes and sets write_TS(X)=2.</b> Neither badge is greater than 2.</div>
+<div class="ans"><span class="qn">72</span><b class="a">C) Deadlock freedom.</b> Basic TO does not wait for locks.</div>
+<div class="ans"><span class="qn">73</span><b class="a">B) Delays access until the previous writer commits or aborts.</b> Basic gates still apply first.</div>
+<div class="ans"><span class="qn">74</span><b class="a">C) Ignored.</b> Younger writer exists, but no younger reader.</div>
+<div class="ans"><span class="qn">75</span><b class="a">B) Abort T.</b> The younger reader check takes precedence.</div>
+<div class="ans"><span class="qn">76</span><b class="a">C) w1(X), because read_TS(X)=2.</b> T1 is too late to write after T2 read X.</div>
+<h3>Timestamp Ordering · Written (model answers)</h3>
+<div class="ans"><span class="qn">77</span>read_TS(X) is the largest timestamp among successful readers of X; write_TS(X) is the largest timestamp among successful writers of X.</div>
+<div class="ans"><span class="qn">78</span>Read: abort if write_TS(X)&gt;TS(T), else execute and set read_TS(X)=max(read_TS(X),TS(T)). Write: abort if read_TS(X)&gt;TS(T) or write_TS(X)&gt;TS(T), else execute and set write_TS(X)=TS(T). Equality passes.</div>
+<div class="ans"><span class="qn">79</span>S2 is serializable as T2→T1, but timestamps require T1→T2. After R2(X), W1(X) would reverse the required order, so T1 aborts.</div>
+<div class="ans"><span class="qn">80</span>Strict TO delays a correctly ordered access until the previous writer commits/aborts. Thomas ignores an obsolete late write when a younger writer exists and no younger reader exists.</div>
+<h3>Timestamp Ordering · Practical (worked solutions)</h3>
+<div class="ans"><span class="qn">81</span>Abort T1 at W1(X): R2(X) set read_TS(X)=2, which is greater than TS(T1)=1.</div>
+<div class="ans"><span class="qn">82</span>Abort T2 at W2(X), because W3(X) set write_TS(X)=3&gt;2. T3 read Y from uncommitted T2, so T3 may cascade-roll back.</div>
+<div class="ans"><span class="qn">83</span>Basic approves; Thomas approves with no ignored write; Strict rejects as written because T2 touches X before T1 commits. Move T2's X operations after c1 for Strict.</div>
+<div class="ans"><span class="qn">84</span>r1(X) allowed; w2(Y) allowed; w2(X) allowed; r3(Z) allowed; w3(Y) allowed; w1(Y) ignored; w1(Z) aborts T1 because read_TS(Z)=3&gt;1.</div>
 </section>
 </main>
 
@@ -1513,7 +1802,7 @@ write_item(Y); unlock(Y);</pre></div>
   var pb = document.getElementById("printBtn");
   if (pb) pb.addEventListener("click", function () { window.print(); });
 
-  var DATA = [{"q": "Which pair conflicts?", "o": ["R1(X) and R2(X)", "R1(X) and W1(X)", "W1(X) and R2(X)", "R1(X) and W2(Y)"], "a": 2, "w": "Different transactions, same item, at least one write."}, {"q": "A schedule is serializable if it is equivalent to:", "o": ["Any interleaving", "A serial schedule of the same transactions", "A schedule with no locks", "The empty schedule"], "a": 1, "w": "Equivalence to a serial order is the definition."}, {"q": "The lock table for shared/exclusive locking needs which extra column vs binary?", "o": ["Timestamp", "ReadsCount", "Priority", "Log sequence number"], "a": 1, "w": "It must count concurrent readers."}, {"q": "Which 2PL variant requires the read-set and write-set in advance?", "o": ["Basic", "Strict", "Conservative", "Rigorous"], "a": 2, "w": "All items must be locked before execution begins."}, {"q": "Which variant is described in the lecture as most practical?", "o": ["Basic", "Conservative", "Strict", "None"], "a": 2, "w": "Strict gives serializable, recoverable, cascadeless and strict schedules."}, {"q": "T: X(x); r(x); S(y); r(y); X(z); U(y); w(x); U(x); r(z); w(z); U(z); C \u2014 this is:", "o": ["Conservative only", "Basic only", "Rigorous", "Not 2PL"], "a": 1, "w": "Locks are not all first, and X unlocks precede commit."}, {"q": "T: X(x); S(y); X(z); r(x); r(y); U(y); w(x); r(z); w(z); C; U(x); U(z) \u2014 this is:", "o": ["Basic only", "Conservative and Strict", "Rigorous but not strict", "Not 2PL"], "a": 1, "w": "All locks first; exclusive unlocks after commit; S unlock before commit so not rigorous."}, {"q": "In S1 of the schedule-type exercise, the schedule type is the ___ of the transaction types.", "o": ["Union", "Intersection", "Difference", "Maximum"], "a": 1, "w": "A schedule inherits only what every transaction satisfies."}, {"q": "Basic 2PL by itself solves which problems (lecture view)?", "o": ["All four", "Lost update and unrepeatable read", "Only dirty read", "None"], "a": 1, "w": "One lock per item prevents lost update/unrepeatable read; dirty read needs strict/rigorous."}, {"q": "Deadlock occurs when:", "o": ["One transaction waits", "Every transaction in a set waits for an item held by another in the set", "A transaction aborts", "Locks are released early"], "a": 1, "w": "Circular waiting among a set."}, {"q": "Timeout-based detection assumes deadlock when:", "o": ["A cycle is drawn", "Waiting exceeds a system threshold", "A victim is chosen", "A lock is upgraded"], "a": 1, "w": "Long waiting is treated as suspected deadlock."}, {"q": "Starvation is best reduced by:", "o": ["Random victim choice forever", "FCFS queue and priority for aborted transactions", "No-wait", "Releasing locks early"], "a": 1, "w": "Fairness plus boosting previously aborted transactions."}, {"q": "Data-item ordering prevents deadlock by:", "o": ["Aborting younger transactions", "Forcing one global lock-acquisition order", "Using timestamps", "Locking everything"], "a": 1, "w": "A single order removes circular waiting."}, {"q": "Wait-die: TS(Ti)=5 requests an item held by Tj with TS=3. Ti:", "o": ["Waits", "Dies", "Wounds Tj", "Upgrades"], "a": 1, "w": "Requester is younger, so it dies."}, {"q": "Wound-wait: TS(Ti)=2 requests an item held by Tj with TS=7. Ti:", "o": ["Waits", "Dies", "Wounds Tj", "Is blocked forever"], "a": 2, "w": "Older requester wounds the younger holder."}, {"q": "No-wait differs from cautious-wait because no-wait:", "o": ["Never aborts", "Aborts on any unavailable lock", "Checks if holder is blocked", "Uses timestamps"], "a": 1, "w": "Cautious-wait only aborts if the holder is itself blocked."}, {"q": "Cautious-wait: Ti requests an item held by Tj, and Tj is waiting for another item. Ti:", "o": ["Waits", "Aborts", "Wounds Tj", "Locks anyway"], "a": 1, "w": "Waiting for a blocked transaction is forbidden."}, {"q": "Which file holds committed/confirmed changes in the lecture's two-file picture?", "o": ["LDF", "MDF", "Lock table", "Wait-for graph"], "a": 1, "w": "MDF is the master data file; LDF is the log."}, {"q": "Which ACID property says no partial execution?", "o": ["Consistency", "Atomicity", "Isolation", "Durability"], "a": 1, "w": "All-or-nothing."}, {"q": "A lock conversion from S to X is called:", "o": ["Downgrading", "Upgrading", "Shrinking", "Wounding"], "a": 1, "w": "Read to write is an upgrade."}];
+  var DATA = [{"q": "Which pair conflicts?", "o": ["R1(X) and R2(X)", "R1(X) and W1(X)", "W1(X) and R2(X)", "R1(X) and W2(Y)"], "a": 2, "w": "Different transactions, same item, at least one write."}, {"q": "A schedule is serializable if it is equivalent to:", "o": ["Any interleaving", "A serial schedule of the same transactions", "A schedule with no locks", "The empty schedule"], "a": 1, "w": "Equivalence to a serial order is the definition."}, {"q": "The lock table for shared/exclusive locking needs which extra column vs binary?", "o": ["Timestamp", "ReadsCount", "Priority", "Log sequence number"], "a": 1, "w": "It must count concurrent readers."}, {"q": "Which 2PL variant requires the read-set and write-set in advance?", "o": ["Basic", "Strict", "Conservative", "Rigorous"], "a": 2, "w": "All items must be locked before execution begins."}, {"q": "Which variant is described in the lecture as most practical?", "o": ["Basic", "Conservative", "Strict", "None"], "a": 2, "w": "Strict gives serializable, recoverable, cascadeless and strict schedules."}, {"q": "T: X(x); r(x); S(y); r(y); X(z); U(y); w(x); U(x); r(z); w(z); U(z); C \u2014 this is:", "o": ["Conservative only", "Basic only", "Rigorous", "Not 2PL"], "a": 1, "w": "Locks are not all first, and X unlocks precede commit."}, {"q": "T: X(x); S(y); X(z); r(x); r(y); U(y); w(x); r(z); w(z); C; U(x); U(z) \u2014 this is:", "o": ["Basic only", "Conservative and Strict", "Rigorous but not strict", "Not 2PL"], "a": 1, "w": "All locks first; exclusive unlocks after commit; S unlock before commit so not rigorous."}, {"q": "In S1 of the schedule-type exercise, the schedule type is the ___ of the transaction types.", "o": ["Union", "Intersection", "Difference", "Maximum"], "a": 1, "w": "A schedule inherits only what every transaction satisfies."}, {"q": "Basic 2PL by itself solves which problems (lecture view)?", "o": ["All four", "Lost update and unrepeatable read", "Only dirty read", "None"], "a": 1, "w": "One lock per item prevents lost update/unrepeatable read; dirty read needs strict/rigorous."}, {"q": "Deadlock occurs when:", "o": ["One transaction waits", "Every transaction in a set waits for an item held by another in the set", "A transaction aborts", "Locks are released early"], "a": 1, "w": "Circular waiting among a set."}, {"q": "Timeout-based detection assumes deadlock when:", "o": ["A cycle is drawn", "Waiting exceeds a system threshold", "A victim is chosen", "A lock is upgraded"], "a": 1, "w": "Long waiting is treated as suspected deadlock."}, {"q": "Starvation is best reduced by:", "o": ["Random victim choice forever", "FCFS queue and priority for aborted transactions", "No-wait", "Releasing locks early"], "a": 1, "w": "Fairness plus boosting previously aborted transactions."}, {"q": "Data-item ordering prevents deadlock by:", "o": ["Aborting younger transactions", "Forcing one global lock-acquisition order", "Using timestamps", "Locking everything"], "a": 1, "w": "A single order removes circular waiting."}, {"q": "Wait-die: TS(Ti)=5 requests an item held by Tj with TS=3. Ti:", "o": ["Waits", "Dies", "Wounds Tj", "Upgrades"], "a": 1, "w": "Requester is younger, so it dies."}, {"q": "Wound-wait: TS(Ti)=2 requests an item held by Tj with TS=7. Ti:", "o": ["Waits", "Dies", "Wounds Tj", "Is blocked forever"], "a": 2, "w": "Older requester wounds the younger holder."}, {"q": "No-wait differs from cautious-wait because no-wait:", "o": ["Never aborts", "Aborts on any unavailable lock", "Checks if holder is blocked", "Uses timestamps"], "a": 1, "w": "Cautious-wait only aborts if the holder is itself blocked."}, {"q": "Cautious-wait: Ti requests an item held by Tj, and Tj is waiting for another item. Ti:", "o": ["Waits", "Aborts", "Wounds Tj", "Locks anyway"], "a": 1, "w": "Waiting for a blocked transaction is forbidden."}, {"q": "Which file holds committed/confirmed changes in the lecture's two-file picture?", "o": ["LDF", "MDF", "Lock table", "Wait-for graph"], "a": 1, "w": "MDF is the master data file; LDF is the log."}, {"q": "Which ACID property says no partial execution?", "o": ["Consistency", "Atomicity", "Isolation", "Durability"], "a": 1, "w": "All-or-nothing."}, {"q": "A lock conversion from S to X is called:", "o": ["Downgrading", "Upgrading", "Shrinking", "Wounding"], "a": 1, "w": "Read to write is an upgrade."},{"q": "TS(T1)=1 and TS(T2)=2. Which serial order does TO enforce?", "o": ["T2 → T1", "T1 → T2", "Either order", "No serial order"], "a": 1, "w": "Smaller timestamp goes first."},{"q": "T with TS=2 reads X where write_TS(X)=3. Basic TO:", "o": ["Executes the read", "Delays T", "Aborts T", "Ignores the read"], "a": 2, "w": "write_TS(X)=3 is greater than TS(T)=2."},{"q": "T with TS=2 writes X where read_TS(X)=1 and write_TS(X)=1. Basic TO:", "o": ["Aborts T", "Executes and sets write_TS(X)=2", "Ignores the write", "Delays T forever"], "a": 1, "w": "Neither badge is greater than 2."},{"q": "Which property does Basic TO guarantee?", "o": ["Recoverability", "No cascading abort", "Deadlock freedom", "No starvation"], "a": 2, "w": "Basic TO does not wait for locks."},{"q": "Strict TO differs from Basic TO because it:", "o": ["Uses locks", "Delays access until the previous writer commits or aborts", "Ignores obsolete writes", "Removes timestamps"], "a": 1, "w": "Basic gates still apply first."},{"q": "Thomas's Write Rule: TS(T)=1, read_TS(X)=0, write_TS(X)=3. W(X) is:", "o": ["Executed", "Delayed", "Ignored", "Converted to a read"], "a": 2, "w": "Younger writer exists, but no younger reader."},{"q": "Thomas's Write Rule: TS(T)=1, read_TS(X)=2, write_TS(X)=3. W(X) causes:", "o": ["Ignore", "Abort T", "Execute", "Delay only"], "a": 1, "w": "The younger reader check takes precedence."},{"q": "In Sa, r1(X); r2(X); w1(X), the first failure is:", "o": ["r1(X)", "r2(X)", "w1(X), because read_TS(X)=2", "No failure"], "a": 2, "w": "T1 is too late to write after T2 read X."}];
   var host = document.getElementById("quiz");
   if (!host || !DATA.length) return;
 
