@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Recovery (Lecture 15): Log, Checkpoint, Deferred and Immediate Update</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study-site.css">
+<style>
+
+:root{
+  --ink:#1d1b26; --ink-2:#4a4658; --muted:#7a768a;
+  --paper:#fffdf8; --panel:#f6f2e9; --line:#d9d2c3;
+  --blue:#2459a8; --blue-soft:#e3ecfa;
+  --green:#1f7a4d; --green-soft:#e0f3e8;
+  --red:#b8322a; --red-soft:#fbe5e2;
+  --amber:#b5770c; --amber-soft:#fff1d1;
+  --violet:#6a3fb5; --violet-soft:#ece5fa;
+  --note:#fff4a8;
+  --hand:'Caveat', 'Comic Sans MS', cursive;
+  --serif:'Fraunces', Georgia, serif;
+  --sans:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#e9e4d8;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.62}
+.doc{max-width:900px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.12)}
+.sheet{padding:56px 64px;position:relative}
+.chapter{border-top:1px dashed var(--line);content-visibility:auto;contain-intrinsic-size:auto 800px}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.15;margin:0 0 .4em}
+h2{font-size:34px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:22px;font-weight:700;margin-top:1.6em;color:var(--blue)}
+h4{font-size:17px;font-family:var(--sans);font-weight:700;margin-top:1.2em}
+p{margin:.55em 0}
+ul,ol{padding-left:1.3em;margin:.5em 0}
+li{margin:.2em 0}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--panel);padding:1px 5px;border-radius:4px}
+b,strong{font-weight:700}
+.kicker{display:inline-block;font-family:var(--sans);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--ink);padding:4px 10px;border-radius:3px;margin-bottom:12px}
+.lead{font-size:17px;color:var(--ink-2)}
+.hand{font-family:var(--hand);font-size:1.35em;line-height:1.1}
+.muted{color:var(--muted)}
+.c-blue{color:var(--blue)} .c-green{color:var(--green)} .c-red{color:var(--red)} .c-amber{color:var(--amber)} .c-violet{color:var(--violet)}
+.src{font-size:11.5px;color:var(--muted);font-style:italic}
+
+/* ---------- cover ---------- */
+.cover{min-height:1060px;display:flex;flex-direction:column;justify-content:space-between;background:
+ radial-gradient(circle at 85% 10%, #ffe9a8 0, transparent 40%),
+ radial-gradient(circle at 10% 90%, #d9e6fb 0, transparent 45%), var(--paper)}
+.cover{color:var(--ink)}
+.cover h1{font-size:68px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px;color:var(--ink)}
+.cover .kicker{background:var(--ink);border-color:var(--ink);color:#fff}
+.cover h1 span{color:var(--blue)}
+.cover .sub{font-size:19px;color:var(--ink-2);max-width:620px}
+.cover .badge{font-family:var(--hand);font-size:28px;color:var(--red);transform:rotate(-4deg);display:inline-block;margin-top:14px}
+.cover-tree{margin:20px auto 0;width:100%;max-width:720px}
+.cover-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:13px}
+.cover-meta div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink-2)}
+.cover-meta b{display:block;font-family:var(--serif);font-size:24px;color:#1f7a4d}
+
+/* ---------- TOC ---------- */
+.toc{columns:2;column-gap:36px;padding:0;list-style:none;counter-reset:t}
+.toc li{break-inside:avoid;display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.toc li span.n{font-family:var(--serif);font-weight:800;color:var(--blue);min-width:28px}
+.toc a{color:inherit;text-decoration:none}
+
+/* ---------- boxes (Head-First style) ---------- */
+.box{border-radius:12px;padding:16px 20px;margin:18px 0;position:relative;break-inside:avoid}
+.box > .tag{position:absolute;top:-13px;left:16px;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;color:#fff}
+.brain{background:var(--violet-soft);border:2px solid var(--violet)} .brain>.tag{background:var(--violet)}
+.watch{background:var(--red-soft);border:2px solid var(--red)} .watch>.tag{background:var(--red)}
+.key{background:var(--green-soft);border:2px solid var(--green)} .key>.tag{background:var(--green)}
+.example{background:var(--blue-soft);border:2px solid var(--blue)} .example>.tag{background:var(--blue)}
+.lecture{background:var(--amber-soft);border:2px solid var(--amber)} .lecture>.tag{background:var(--amber)}
+.nodumb{background:#fff;border:2px dashed var(--ink-2)} .nodumb>.tag{background:var(--ink-2)}
+.nodumb dt{font-weight:700;margin-top:10px}
+.nodumb dt::before{content:"Q: ";color:var(--red);font-family:var(--serif)}
+.nodumb dd{margin:2px 0 0 0}
+.nodumb dd::before{content:"A: ";font-weight:700;color:var(--green);font-family:var(--serif)}
+.sticky{background:var(--note);font-family:var(--hand);font-size:22px;line-height:1.15;padding:14px 18px;box-shadow:2px 4px 10px rgba(0,0,0,.15);transform:rotate(-1.5deg);width:fit-content;max-width:330px;margin:14px 0;break-inside:avoid}
+.sticky.r{transform:rotate(1.8deg);margin-left:auto}
+.bubble{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:10px 14px;font-family:var(--hand);font-size:21px;line-height:1.15;width:fit-content;max-width:300px}
+.bubble::after{content:"";position:absolute;left:24px;bottom:-12px;border:6px solid transparent;border-top:8px solid var(--ink)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;break-inside:avoid}
+.card h4{margin-top:0}
+.figure{margin:20px 0;padding:16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;break-inside:avoid}
+.figure figcaption,.caption{font-size:13px;color:var(--ink-2);margin-top:8px;text-align:center}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:var(--sans)}
+svg .hand{font-family:var(--hand)}
+
+table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;break-inside:avoid}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--panel);font-weight:700}
+table.t.center td,table.t.center th{text-align:center}
+
+pre.code{font-family:var(--mono);font-size:13px;background:#1f1d2b;color:#f3efe2;padding:14px 16px;border-radius:10px;overflow-x:auto;line-height:1.5;break-inside:avoid}
+pre.code .k{color:#ffb86b} pre.code .c{color:#8c88a3} pre.code .s{color:#a8e6a1}
+
+.formula{font-family:var(--serif);font-size:22px;text-align:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;margin:16px auto;max-width:560px}
+.formula small{display:block;font-family:var(--sans);font-size:13px;color:var(--ink-2)}
+
+/* mini data blocks */
+.blk{display:inline-flex;flex-direction:column;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;min-width:70px;vertical-align:top}
+.blk .h{background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;text-align:center}
+.blk span{padding:2px 8px;border-top:1px solid var(--line);font-family:var(--mono);font-size:13px;text-align:center}
+.blk span.hit{background:#ffe17a;font-weight:700}
+
+/* flow */
+.flow{display:flex;flex-direction:column;gap:0;align-items:stretch;max-width:560px}
+.flow .step{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+.flow .step b.n{font-family:var(--serif);font-size:20px;color:var(--blue);min-width:26px}
+.flow .arrow{text-align:center;color:var(--muted);line-height:1;font-size:18px;padding:3px 0}
+
+/* bars */
+.bar{height:22px;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+
+/* quiz */
+.q{break-inside:avoid;margin:10px 0 14px;padding-left:38px;position:relative}
+.q .qn{position:absolute;left:0;top:0;font-family:var(--serif);font-weight:800;color:var(--blue);font-size:17px}
+.q ol.opts{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
+.q ol.opts li::before{content:attr(data-l) ") ";font-weight:700;color:var(--ink-2)}
+.q .tf{font-weight:700;color:var(--ink-2);font-size:13px;margin-left:6px}
+.q .lines{border-bottom:1px solid var(--line);height:26px}
+.ans{break-inside:avoid;margin:8px 0;padding:8px 0 8px 38px;position:relative;border-bottom:1px dotted var(--line)}
+.ans .qn{position:absolute;left:0;top:8px;font-family:var(--serif);font-weight:800;color:var(--green)}
+.ans b.a{color:var(--green)}
+.ans-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:14px}
+.ans-grid div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.ans-grid b{color:var(--blue)}
+
+/* ---------- animation ---------- */
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@keyframes glow{0%,100%{fill:#fff}50%{fill:#ffe17a}}
+@keyframes pulseR{0%,100%{box-shadow:0 0 0 0 rgba(184,50,42,.35)}50%{box-shadow:0 0 0 8px rgba(184,50,42,0)}}
+@keyframes drop{0%{transform:translateY(-30px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none;opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes path1{0%,100%{fill:#fff}8%,30%{fill:#ffe17a}}
+@keyframes path2{0%,25%,100%{fill:#fff}33%,55%{fill:#ffe17a}}
+@keyframes path3{0%,50%,100%{fill:#fff}58%,80%{fill:#ffe17a}}
+@keyframes path4{0%,75%,100%{fill:#fff}83%,97%{fill:#b8f0c8}}
+
+html.js .reveal{opacity:0}
+html.js .reveal.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+.pop{animation:pop .6s cubic-bezier(.2,.7,.2,1) both}
+.flowline{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+.sticky{animation:wiggle 5s ease-in-out infinite}
+.sticky.r{animation:none}
+.bar.anim{transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}
+.dropin{animation:drop 1s ease-out 0.4s both}
+.s1{animation:path1 4s infinite}.s2{animation:path2 4s infinite}.s3{animation:path3 4s infinite}.s4{animation:path4 4s infinite}
+.hit-pulse{animation:pulseR 1.8s infinite}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.js .reveal{opacity:1}
+}
+
+/* ---------- small screens ---------- */
+@media (max-width:720px){
+  .sheet{padding:28px 16px}
+  .grid2,.grid3,.cover-meta{grid-template-columns:1fr}
+  .toc{columns:1}
+  .cover h1{font-size:44px}
+  h2{font-size:28px}
+  .q ol.opts{grid-template-columns:1fr}
+  .ans-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ---------- print ---------- */
+@page{size:A4;margin:13mm 12mm 14mm}
+@media print{
+  body{background:#fff;font-size:12.5px}
+  .doc{box-shadow:none;max-width:none}
+  .sheet{padding:0 2mm}
+  .chapter{border-top:none;break-before:page;content-visibility:visible}
+  .cover{min-height:265mm;padding-top:10mm}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.js .reveal{opacity:1!important;transform:none!important}
+  .sticky{transform:rotate(-1.5deg)}
+  .sticky.r{transform:rotate(1.8deg)}
+  .flowline{stroke-dasharray:6 6}
+  .s1,.s2,.s3{fill:#ffe17a}.s4{fill:#b8f0c8}
+  h2,h3,h4{break-after:avoid}
+  .box,.figure,.card,table,pre,.q,.ans{break-inside:avoid}
+  .no-print{display:none!important}
+  .sheet{padding-top:3mm}
+  .box{padding-top:30px;margin-top:12px}
+  .box > .tag{top:8px}
+  pre.code{white-space:pre-wrap;word-break:break-word}
+  a{color:inherit;text-decoration:none}
+}
+.print-btn{position:fixed;right:18px;bottom:18px;z-index:9;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:12px 18px;font:600 14px var(--sans);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.print-btn:hover{background:var(--blue)}
+
+/* ---------- interactive quiz (screen only; print output unchanged) ---------- */
+@media screen{
+  .quiz-on .q .tf{display:none}
+  .quiz-on .q ol.opts li{cursor:pointer;border:1.5px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;transition:background .2s,border-color .2s,transform .15s}
+  .quiz-on .q:not(.done) ol.opts li:hover,.quiz-on .q:not(.done) ol.opts li:focus-visible{border-color:var(--blue);background:var(--blue-soft);outline:none;transform:translateX(3px)}
+  .quiz-on .q.done ol.opts li{cursor:default}
+  .quiz-on .q ol.opts li.ok{background:var(--green-soft);border-color:var(--green);font-weight:600}
+  .quiz-on .q ol.opts li.bad{background:var(--red-soft);border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red)}
+  .qi{margin-top:8px}
+  .qi .tfb{display:flex;gap:8px}
+  .qi button{font:600 13px var(--sans);border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:20px;padding:5px 14px;cursor:pointer;transition:background .2s,color .2s}
+  .qi button:hover:not(:disabled){background:var(--ink);color:#fff}
+  .qi button:disabled{cursor:default;opacity:.55}
+  .qi button.ok{background:var(--green);border-color:var(--green);color:#fff;opacity:1}
+  .qi button.bad{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+  .qi .fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:14px;animation:up .4s ease both}
+  .qi .fb.ok{background:var(--green-soft);border-left:4px solid var(--green)}
+  .qi .fb.bad{background:var(--red-soft);border-left:4px solid var(--red)}
+  .qi .fb.model{background:var(--amber-soft);border-left:4px solid var(--amber)}
+  .qi .fb pre.code{margin:8px 0 0}
+  .qi textarea{width:100%;min-height:90px;font:14px/1.5 var(--sans);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);resize:vertical}
+  .qi textarea:focus{outline:none;border-color:var(--blue)}
+  .qi .row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+  .qi .self{font-size:13px;color:var(--ink-2)}
+  .quiz-intro{background:var(--blue-soft);border:2px solid var(--blue);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .scorebar{position:fixed;left:18px;bottom:18px;z-index:9;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font:14px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.18);display:none;gap:12px;align-items:center}
+  .scorebar.show{display:flex}
+  .scorebar b{font-family:var(--serif);font-size:20px;color:var(--blue)}
+  .scorebar .meter{width:120px;height:8px;background:var(--panel);border-radius:5px;overflow:hidden}
+  .scorebar .meter i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+  .scorebar button{font:600 12px var(--sans);border:1.5px solid var(--ink);background:#fff;border-radius:16px;padding:4px 10px;cursor:pointer}
+  .scorebar button:hover{background:var(--ink);color:#fff}
+}
+@media (max-width:720px){ .scorebar{left:8px;right:8px;bottom:70px;justify-content:space-between} }
+
+/* Week 9 page extras carried from the previous build */
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.op{font-family:var(--mono);font-size:12.5px;border:1.5px solid var(--ink);border-radius:7px;padding:3px 8px;background:#fff}
+.op.ix{background:#e3ecfa}
+.op.iy{background:#fbe5e2}
+.op.iz{background:#e0f3e8}
+.op.ic{background:#fff1d1}
+.op.hit{background:#ffe17a;font-weight:700}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--greenS);color:var(--green);border:1px solid var(--green)}
+.pill.no{background:var(--redS);color:var(--red);border:1px solid var(--red)}
+.pill.na{background:var(--panel);color:var(--ink2);border:1px solid var(--line)}
+
+/* Interactive quiz (fresh styles, Week 8 palette) */
+.iq-box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;background:var(--paper)}
+.iq-q{font-weight:700;margin:0 0 10px}
+.iq-opts{display:grid;gap:8px}
+.iq-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:500 14px var(--sans);cursor:pointer}
+.iq-opts button:hover{border-color:var(--blue)}
+.iq-opts button.right{background:var(--green-soft);border-color:var(--green);font-weight:700}
+.iq-opts button.wrongpick{background:var(--red-soft);border-color:var(--red)}
+.iq-why{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--panel);font-size:14px}
+.iq-why.show{display:block}
+.iq-score{display:flex;align-items:center;gap:12px;margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:600 14px var(--sans)}
+.iq-meter{flex:1;height:10px;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.iq-meter i{display:block;height:100%;width:0;background:var(--green)}
+.iq-reset{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:600 13px var(--sans);cursor:pointer}
+
+
+/* ===== Website shell (redesign/website-feel) ===== */
+.ws-progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--teal,#0f766e);z-index:1200;transition:width .12s linear}
+.ws-burger{position:fixed;top:64px;left:14px;z-index:1100;display:none;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line,#d9d2c3);border-radius:8px;background:var(--paper,#fffdf8);color:var(--ink,#1d1b26);font:600 13px var(--sans,system-ui);cursor:pointer;box-shadow:0 2px 10px rgba(29,27,38,.12)}
+.ws-sidebar{position:fixed;top:0;left:0;width:264px;height:100vh;overflow-y:auto;background:var(--paper,#fffdf8);border-right:1px solid var(--line,#d9d2c3);padding:76px 14px 24px;z-index:1000;transform:translateX(-105%);transition:transform .25s ease}
+.ws-sidebar.open{transform:none;box-shadow:6px 0 24px rgba(29,27,38,.14)}
+.ws-sidebar h4{font:700 11px var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#7a768a);margin:0 4px 8px}
+.ws-search{width:100%;box-sizing:border-box;padding:9px 10px;margin:0 0 12px;border:1px solid var(--line,#d9d2c3);border-radius:8px;background:#fff;font:500 13.5px var(--sans,system-ui);color:var(--ink,#1d1b26)}
+.ws-search:focus{outline:2px solid var(--teal,#0f766e);outline-offset:1px}
+.ws-list{list-style:none;margin:0;padding:0}
+.ws-list li{margin:1px 0}
+.ws-list a{display:block;padding:6px 9px;border-radius:7px;color:var(--ink-2,var(--ink2,#4a4658));text-decoration:none;font:500 13px/1.35 var(--sans,system-ui)}
+.ws-list a:hover{background:var(--panel,#f6f2e9)}
+.ws-list a.active{background:#d7f0ec;color:#0b4f49;font-weight:700}
+.ws-list a .ws-n{display:inline-block;min-width:20px;color:var(--muted,#7a768a);font-weight:700;font-size:11px}
+.ws-list a.active .ws-n{color:#0b4f49}
+.ws-empty{padding:8px 9px;color:var(--muted,#7a768a);font:500 13px var(--sans,system-ui);display:none}
+.ws-navbtns{display:flex;justify-content:space-between;gap:12px;margin:26px 0 4px}
+.ws-navbtns a{flex:1;max-width:48%;padding:11px 14px;border:1px solid var(--line,#d9d2c3);border-radius:10px;background:var(--panel,#f6f2e9);color:var(--ink,#1d1b26);text-decoration:none;font:600 13.5px var(--sans,system-ui)}
+.ws-navbtns a:hover{border-color:var(--teal,#0f766e)}
+.ws-navbtns a.ws-next{text-align:right}
+.ws-navbtns .ws-dir{display:block;font:700 10.5px var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#7a768a);margin-bottom:3px}
+.ws-top{position:fixed;right:16px;bottom:16px;z-index:1100;width:42px;height:42px;border-radius:50%;border:1px solid var(--line,#d9d2c3);background:var(--paper,#fffdf8);color:var(--ink,#1d1b26);font-size:17px;cursor:pointer;box-shadow:0 3px 12px rgba(29,27,38,.16);opacity:0;pointer-events:none;transition:opacity .2s}
+.ws-top.show{opacity:1;pointer-events:auto}
+@media (min-width:1180px){
+  .ws-sidebar{transform:none}
+  body.ws-on{padding-left:264px}
+  .ws-burger{display:none!important}
+}
+@media (max-width:1179px){
+  .ws-burger{display:inline-flex}
+}
+@media print{
+  .ws-progress,.ws-sidebar,.ws-burger,.ws-top,.ws-navbtns{display:none!important}
+  body.ws-on{padding-left:0!important}
+}
+
+</style>
+<style>
+/* Sidebar toggle button (added): hide/show the lesson sidebar on any screen size. */
+body.ws-on{transition:padding-left .25s ease}
+.ws-toggle{position:fixed;top:64px;left:14px;z-index:1150;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line,#d9d2c3);border-radius:8px;background:var(--paper,#fffdf8);color:var(--ink,#1d1b26);font:600 13px var(--sans,system-ui);cursor:pointer;box-shadow:0 2px 10px rgba(29,27,38,.12);transition:left .25s ease}
+.ws-toggle:hover{border-color:var(--teal,#0f766e)}
+.ws-toggle:focus-visible{outline:2px solid var(--teal,#0f766e);outline-offset:2px}
+@media (min-width:1180px){
+  body.ws-on:not(.ws-collapsed) .ws-toggle{left:278px}
+  body.ws-collapsed .ws-sidebar{transform:translateX(-105%)}
+  body.ws-on.ws-collapsed{padding-left:0}
+}
+@media print{.ws-toggle{display:none!important}}
+</style>
+</head>
+<body>
+
+
+<header class="study-nav">
+  <nav class="study-nav-inner" aria-label="Primary navigation">
+    <a class="study-brand" href="index.html">
+      <span class="study-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+          <path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"></path>
+          <path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"></path>
+        </svg>
+      </span>
+      Data Base Management System
+    </a>
+    <a class="back-home" href="index.html">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 4 5.5 10l6 6M6 10h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Home
+    </a>
+  </nav>
+</header>
+
+<button class="print-btn no-print" id="printBtn" type="button">Print / Save as PDF</button>
+
+<main class="doc">
+
+<section class="sheet cover">
+  <div>
+    <span class="kicker">Data Base Management System · Lecture 15</span>
+    <h1>Crash? <span>Recover.</span></h1>
+    <p class="sub">A friendly, picture-first guide to Database Recovery: why failures break consistency, the system log and its record types, caching and flushing, write-ahead logging, steal/no-steal and force/no-force policies, checkpointing, deferred update (no-undo/redo), immediate update (undo/redo and undo/no-redo), every lecture example and exercise worked step by step, and catastrophic failure handling. Ends with a 40-question practice set and a full answer key.</p>
+    <span class="badge">Committed? Redo it. Not committed? Undo it.</span>
+  </div>
+  <figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Recovery teaser">
+<rect x="40" y="35" width="160" height="100" rx="12" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="120" y="78" text-anchor="middle" font-weight="700">Commit in log</text><text x="120" y="102" text-anchor="middle" font-size="13">redo the AFIM</text>
+<rect x="240" y="35" width="160" height="100" rx="12" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="320" y="78" text-anchor="middle" font-weight="700">No commit</text><text x="320" y="102" text-anchor="middle" font-size="13">undo to BFIM</text>
+<rect x="440" y="35" width="160" height="100" rx="12" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="520" y="78" text-anchor="middle" font-weight="700">Checkpoint</text><text x="520" y="102" text-anchor="middle" font-size="13">start recovery here</text></svg>
+<figcaption>The whole lecture in one picture: the log decides redo versus undo, and the checkpoint decides where to start.</figcaption></figure>
+  <div class="cover-meta">
+    <div><b>20</b>illustrated lessons</div>
+    <div><b>40</b>practice questions</div>
+    <div><b>100%</b>of Lecture 15 covered</div>
+  </div>
+</section>
+<section class="sheet chapter"><span class="kicker">Contents</span><h2>What's inside</h2>
+<h3>How to use this guide</h3><p>Read the lessons in order the first time: failures and the log first, then the buffer policies that decide what recovery must do, then the two update families with every lecture example worked. Do the 40 questions closed-book, then check the key. Print mode is built in — use the Print / Save as PDF button.</p>
+<h3>How logs are written here</h3><p><code>[start_transaction, T]</code>, <code>[write_item, T, X, old, new]</code>, <code>[read_item, T, X]</code>, <code>[commit, T]</code>, <code>[abort, T]</code> and <code>[checkpoint]</code> follow the lecture exactly. <b>BFIM</b> is the before image (old value), <b>AFIM</b> is the after image (new value).</p>
+<ol class="toc">
+<li><span class="n">01</span><a href="#l1">Failures happen: the three failure types</a></li>
+<li><span class="n">02</span><a href="#l2">What recovery must do: revert or confirm</a></li>
+<li><span class="n">03</span><a href="#l3">The system log and its five record types</a></li>
+<li><span class="n">04</span><a href="#l4">Reading a real log: BFIM, AFIM and the pointers</a></li>
+<li><span class="n">05</span><a href="#l5">Caching and flushing: dirty and pin-unpin bits</a></li>
+<li><span class="n">06</span><a href="#l6">Write-ahead logging (WAL): log first, data second</a></li>
+<li><span class="n">07</span><a href="#l7">Steal vs no-steal: may uncommitted data reach disk?</a></li>
+<li><span class="n">08</span><a href="#l8">Force vs no-force, and the four combinations</a></li>
+<li><span class="n">09</span><a href="#l9">Checkpointing: recovery's starting line</a></li>
+<li><span class="n">10</span><a href="#l10">Where and when data is updated</a></li>
+<li><span class="n">11</span><a href="#l11">Roll-back (undo) and roll-forward (redo)</a></li>
+<li><span class="n">12</span><a href="#l12">Deferred update: no-undo/redo</a></li>
+<li><span class="n">13</span><a href="#l13">The deferred procedure and which transactions are redone</a></li>
+<li><span class="n">14</span><a href="#l14">Deferred example and exercise, worked</a></li>
+<li><span class="n">15</span><a href="#l15">Deferred update: pros and cons</a></li>
+<li><span class="n">16</span><a href="#l16">Immediate update undo/redo (steal/no-force)</a></li>
+<li><span class="n">17</span><a href="#l17">The undo/redo procedure, step by step</a></li>
+<li><span class="n">18</span><a href="#l18">Undo/redo example and exercise, worked</a></li>
+<li><span class="n">19</span><a href="#l19">Undo/no-redo, catastrophic failure, and telling the families apart</a></li>
+<li><span class="n">20</span><a href="#l20">Exam method, cheat sheet, and dictionary</a></li>
+<li><span class="n">21</span><a href="#quiz">40 questions + interactive quiz</a></li>
+<li><span class="n">22</span><a href="#key">Answers &amp; explanations</a></li></ol></section>
+
+<section class="sheet chapter" id="l1"><span class="kicker">Lesson 01</span><h2>Failures happen: the three failure types</h2><p class="src">Lecture 15 · slides 2–3</p>
+<p class="lead">Recovery exists because a failure can interrupt a transaction and leave the database between two consistent states. The lecture groups every cause into three failure types.</p>
+<div class="grid3">
+<div class="card"><h4>Transaction failure</h4><p>The transaction itself cannot finish: incorrect input, deadlock, cascade rollback, user interruption.</p></div>
+<div class="card"><h4>System failure</h4><p>The system around it breaks: addressing error, application error, operating system fault, RAM failure.</p></div>
+<div class="card"><h4>Media failure</h4><p>The storage itself is damaged or lost: disk head crash, power disruption, fire, sabotage.</p></div>
+</div>
+<figure class="figure"><svg viewBox="0 0 640 180" role="img" aria-label="Consistent state, failure, consistent state">
+<rect x="30" y="55" width="150" height="80" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="105" y="90" text-anchor="middle" font-weight="700">Database</text><text x="105" y="112" text-anchor="middle">consistent</text>
+<path d="M190 95 H270" stroke="#1d1b26" stroke-width="2"/><text x="230" y="82" text-anchor="middle" font-size="13">transaction</text>
+<rect x="280" y="55" width="90" height="80" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="325" y="105" text-anchor="middle" font-size="28" font-weight="700" fill="#b8322a">✕</text><text x="325" y="45" text-anchor="middle" font-size="13" fill="#b8322a">failure</text>
+<path d="M380 95 H450" stroke="#1d1b26" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="460" y="55" width="150" height="80" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="535" y="90" text-anchor="middle" font-weight="700">Database</text><text x="535" y="112" text-anchor="middle">consistent?</text></svg>
+<figcaption>The lecture's opening picture: a failure lands between two consistent states, and recovery must restore the second one.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>Classify the failure first. Transaction and system failures are handled by log-based recovery; media (catastrophic) failure needs backups on external devices — Lesson 19.</p></div>
+</section>
+
+<section class="sheet chapter" id="l2"><span class="kicker">Lesson 02</span><h2>What recovery must do: revert or confirm</h2><p class="src">Lecture 15 · slide 4</p>
+<p class="lead">There are exactly two situations, and each has its own repair direction.</p>
+<table class="t"><tr><th>Situation</th><th>What recovery does</th><th>Name</th></tr>
+<tr><td>Transaction interrupted <b>during</b> execution</td><td>Revert to the <b>last consistent state</b> of the database</td><td>Undo / roll-back</td></tr>
+<tr><td>Transaction interrupted <b>after</b> it finished execution but <b>before</b> its effects were reflected on the DB</td><td><b>Confirm</b> that the transaction's changes were reflected on the DB</td><td>Redo / roll-forward</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 190" role="img" aria-label="Undo versus redo">
+<rect x="30" y="30" width="260" height="60" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="160" y="56" text-anchor="middle" font-weight="700">Failed during execution</text><text x="160" y="78" text-anchor="middle" font-size="13">→ revert to last consistent state</text>
+<rect x="350" y="30" width="260" height="60" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="480" y="56" text-anchor="middle" font-weight="700">Finished, effects missing</text><text x="480" y="78" text-anchor="middle" font-size="13">→ confirm changes on the DB</text>
+<text x="320" y="140" text-anchor="middle" font-size="15">One question decides the direction:</text>
+<text x="320" y="166" text-anchor="middle" font-weight="700">did the transaction finish (commit) or not?</text></svg>
+<figcaption>Undo erases unfinished work; redo re-applies finished work that never reached the disk.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out</span><p>“Finished execution” is not the same as “visible on disk”. A committed transaction can still be missing from the database file — that gap is exactly what redo closes.</p></div>
+</section>
+
+<section class="sheet chapter" id="l3"><span class="kicker">Lesson 03</span><h2>The system log and its five record types</h2><p class="src">Lecture 15 · slide 5</p>
+<p class="lead">The system log keeps track of all transaction operations performed on the DB, and is used to recover the database to the most recent consistent state when failure occurs. It is a sequential file stored on disk.</p>
+<table class="t"><tr><th>Log record</th><th>Meaning</th></tr>
+<tr><td><code>[start_transaction, T]</code></td><td>Transaction T has started execution.</td></tr>
+<tr><td><code>[write_item, T, X, old_value, new_value]</code></td><td>T changed item X from old_value to new_value.</td></tr>
+<tr><td><code>[read_item, T, X]</code></td><td>T read item X. No old/new values need logging.</td></tr>
+<tr><td><code>[commit, T]</code></td><td>T completed successfully; its effect can be committed (recorded permanently) to the database.</td></tr>
+<tr><td><code>[abort, T]</code></td><td>T has been aborted.</td></tr></table>
+<div class="box brain"><span class="tag">Think</span><p>Why does <code>write_item</code> carry <b>both</b> values? The old value (BFIM) is what undo restores; the new value (AFIM) is what redo reapplies. One record serves both directions.</p></div>
+</section>
+
+<section class="sheet chapter" id="l4"><span class="kicker">Lesson 04</span><h2>Reading a real log: BFIM, AFIM and the pointers</h2><p class="src">Lecture 15 · slide 6</p>
+<p class="lead">The lecture's log example chains each transaction's records with back and next pointers, so recovery can walk one transaction's history without scanning everything.</p>
+<table class="t center"><tr><th>#</th><th>T ID</th><th>Back P</th><th>Next P</th><th>Operation</th><th>Data item</th><th>BFIM</th><th>AFIM</th></tr>
+<tr><td>1</td><td>T1</td><td>0</td><td>2</td><td>Start</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>T1</td><td>1</td><td>4</td><td>Write</td><td>X</td><td>100</td><td>200</td></tr>
+<tr><td>3</td><td>T2</td><td>0</td><td>8</td><td>Start</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>4</td><td>T1</td><td>2</td><td>5</td><td>Write</td><td>Y</td><td>50</td><td>100</td></tr>
+<tr><td>5</td><td>T1</td><td>4</td><td>7</td><td>Read</td><td>M</td><td>200</td><td>200</td></tr>
+<tr><td>6</td><td>T3</td><td>0</td><td>10</td><td>Read</td><td>N</td><td>400</td><td>400</td></tr>
+<tr><td>7</td><td>T1</td><td>5</td><td>Nil</td><td>Commit</td><td>—</td><td>—</td><td>—</td></tr></table>
+<p><b>Back P</b> points to the previous log record of the same transaction; <b>Next P</b> points to its next one. Follow T1: 1 → 2 → 4 → 5 → 7, ending at commit with Next = Nil. T2 and T3 have started but show no commit in this snapshot.</p>
+<div class="grid2">
+<div class="card"><h4>BFIM — before image</h4><p>The value before the write (X was 100). Undo writes BFIMs back.</p></div>
+<div class="card"><h4>AFIM — after image</h4><p>The value after the write (X became 200). Redo writes AFIMs forward. The lecture slide labels the column “AFMG” once; everywhere else it is AFIM.</p></div>
+</div>
+<div class="box key"><span class="tag">Key idea</span><p>Reads log the same value as BFIM and AFIM (M: 200 → 200) because reading changes nothing — and in some techniques read entries are not stored at all (Lesson 13).</p></div>
+</section>
+
+<section class="sheet chapter" id="l5"><span class="kicker">Lesson 05</span><h2>Caching and flushing: dirty and pin-unpin bits</h2><p class="src">Lecture 15 · slide 7</p>
+<p class="lead">Transactions work on copies of disk blocks in main memory. Whether a modified copy may go back to disk is controlled by two bits.</p>
+<p><b>Caching</b> brings a DB block from disk into the DBMS main memory; the memory buffer holds one file block. When a block is needed it is looked up in the cache: if available, use it; if not, load the file block into a memory buffer. <b>Flushing</b> writes a modified page from the in-memory buffer back to disk — to free up space, or for recovery purposes.</p>
+<table class="t"><tr><th>Bit</th><th>0</th><th>1</th></tr>
+<tr><td><b>Dirty bit</b></td><td>Unmodified buffer</td><td>Modified buffer</td></tr>
+<tr><td><b>Pin-unpin bit</b></td><td>The buffer <b>could</b> be flushed</td><td>The buffer <b>can't</b> be flushed</td></tr></table>
+<figure class="figure"><svg viewBox="0 0 640 200" role="img" aria-label="Caching and flushing">
+<rect x="60" y="30" width="520" height="60" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="320" y="55" text-anchor="middle" font-weight="700">In-memory buffers (cache)</text><text x="320" y="78" text-anchor="middle" font-size="14">X &nbsp; Y &nbsp; Z &nbsp; L</text>
+<path d="M200 100 V150" stroke="#1f7a4d" stroke-width="2"/><text x="200" y="125" text-anchor="middle" font-size="13" fill="#1f7a4d">caching ↑ load</text>
+<path d="M440 150 V100" stroke="#b8322a" stroke-width="2"/><text x="440" y="125" text-anchor="middle" font-size="13" fill="#b8322a">flushing ↓ write back</text>
+<rect x="60" y="155" width="520" height="38" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="320" y="180" text-anchor="middle" font-weight="700">Database on disk &nbsp; X Y Z L</text></svg>
+<figcaption>Blocks move up into the cache to be used, and modified blocks are flushed back down — when the bits allow it.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out</span><p>Pin = 1 means “do not flush me yet”. Deferred update pins dirty buffers until commit (Lesson 12) — that pin is what makes no-steal real.</p></div>
+</section>
+
+<section class="sheet chapter" id="l6"><span class="kicker">Lesson 06</span><h2>Write-ahead logging (WAL): log first, data second</h2><p class="src">Lecture 15 · slide 8</p>
+<p class="lead">WAL is the recovery mechanism that ensures the BFIM is recorded in the appropriate log entry and the log entry is flushed to disk <b>before</b> the BFIM is overwritten with the AFIM on disk.</p>
+<div class="formula">Log record on disk ⟶ only then data block on disk<small>Never overwrite the only copy of the old value before the log can restore it.</small></div>
+<h3>The two WAL actions</h3>
+<ol>
+<li>A log entry is flushed to disk <b>before</b> the data buffers.</li>
+<li>All log entries must be written to disk <b>before a commit is considered complete</b>.</li>
+</ol>
+<figure class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="Write-ahead logging order">
+<rect x="40" y="25" width="170" height="55" rx="10" fill="#fff1d1" stroke="#b5770c" stroke-width="2"/><text x="125" y="48" text-anchor="middle" font-weight="700">1. Insert log</text><text x="125" y="70" text-anchor="middle" font-size="13">record in memory</text>
+<path d="M220 52 H270" stroke="#1d1b26" stroke-width="2"/>
+<rect x="280" y="25" width="170" height="55" rx="10" fill="#e3ecfa" stroke="#2459a8" stroke-width="2"/><text x="365" y="48" text-anchor="middle" font-weight="700">2. Flush log block</text><text x="365" y="70" text-anchor="middle" font-size="13">BFIM safe on disk</text>
+<path d="M460 52 H510" stroke="#1d1b26" stroke-width="2"/>
+<rect x="520" y="25" width="100" height="55" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="570" y="48" text-anchor="middle" font-weight="700">3. Flush</text><text x="570" y="70" text-anchor="middle" font-size="13">data block</text>
+<rect x="150" y="120" width="340" height="55" rx="10" fill="#ece5fa" stroke="#6a3fb5" stroke-width="2"/><text x="320" y="143" text-anchor="middle" font-weight="700">4. Commit log record flushed</text><text x="320" y="165" text-anchor="middle" font-size="13">only now is the commit complete</text></svg>
+<figcaption>The lecture's WAL order: log entry, flush log, flush data, and the commit record last of all.</figcaption></figure>
+<div class="box key"><span class="tag">Key idea</span><p>If the crash comes after step 2, the log can still undo or redo. If data went first, the old value would be gone forever.</p></div>
+</section>
+
+<section class="sheet chapter" id="l7"><span class="kicker">Lesson 07</span><h2>Steal vs no-steal: may uncommitted data reach disk?</h2><p class="src">Lecture 15 · slides 9–10</p>
+<p class="lead">Steal/no-steal and force/no-force are the two policies that determine how modified pages move from the buffer to disk. This lesson is the first pair.</p>
+<div class="grid2">
+<div class="card"><h4>Steal</h4><p>The DBMS is <b>allowed</b> to write a modified page from buffer to disk even if the transaction that modified it has <b>not committed</b> — flush anytime, before or after commit. Uncommitted changes may reach the database on disk, so if the transaction fails the DBMS must perform <b>UNDO</b> to remove them.</p></div>
+<div class="card"><h4>No-steal</h4><p>The DBMS is <b>not allowed</b> to write a modified page to disk before the transaction commits; modified pages of uncommitted transactions must remain in the buffer. If a transaction fails, <b>no UNDO is needed</b> — its changes never reached disk.</p></div>
+</div>
+<div class="formula">Steal ⟹ UNDO required &nbsp;·&nbsp; No-steal ⟹ NO UNDO<small>One policy question predicts half of the recovery algorithm.</small></div>
+</section>
+
+<section class="sheet chapter" id="l8"><span class="kicker">Lesson 08</span><h2>Force vs no-force, and the four combinations</h2><p class="src">Lecture 15 · slides 9, 11–12</p>
+<p class="lead">The second pair decides what commit itself must push to disk.</p>
+<div class="grid2">
+<div class="card"><h4>Force</h4><p>At commit, the DBMS must write <b>all</b> modified pages of the transaction to disk. Committed changes are already stored, so after a crash there is <b>NO REDO</b> need for them.</p></div>
+<div class="card"><h4>No-force</h4><p>At commit, writing modified pages is <b>not mandatory</b> — flush when the system decides. Pages may remain in the buffer, so after a crash some committed changes may be missing from disk and the DBMS must perform <b>REDO</b>.</p></div>
+</div>
+<table class="t"><tr><th>Policy</th><th>Meaning</th><th>Recovery requirement</th></tr>
+<tr><td>Steal</td><td>Allows writing uncommitted changes to disk</td><td><b>UNDO</b> required</td></tr>
+<tr><td>No-steal</td><td>Does not allow writing uncommitted changes to disk</td><td>NO UNDO</td></tr>
+<tr><td>Force</td><td>Writes all modified pages to disk at commit</td><td>NO REDO</td></tr>
+<tr><td>No-force</td><td>Does not require writing modified pages at commit</td><td><b>REDO</b></td></tr></table>
+<p>The four combinations are <b>steal/force</b>, <b>steal/no-force</b>, <b>no-steal/force</b> and <b>no-steal/no-force</b>. The lecture names <b>steal/no-force</b> the most common technique — it is immediate update undo/redo (Lesson 16).</p>
+<div class="box brain"><span class="tag">Think</span><p>Read any combination as two predictions: steal? then undo exists. No-force? then redo exists. No-steal/no-force predicts redo only; steal/force predicts undo only.</p></div>
+</section>
+
+<section class="sheet chapter" id="l9"><span class="kicker">Lesson 09</span><h2>Checkpointing: recovery's starting line</h2><p class="src">Lecture 15 · slides 9, 13</p>
+<p class="lead">Periodically the DBMS flushes its buffer to disk — a checkpoint. Checkpointing is an optimization to speed up recovery after a system failure: recovery only has to look back to the last checkpoint.</p>
+<div class="flow">
+<div class="step"><b class="n">1</b><span>Suspend execution of transactions temporarily.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">2</b><span>Force modified buffer data to disk (buffers with dirty bit = 1).</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">3</b><span>Write a <code>[checkpoint]</code> record to the log and save the log to disk. The record includes the <b>list of active transactions</b>.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">4</b><span>Resume normal transaction execution.</span></div>
+</div>
+<div class="box key"><span class="tag">Key idea</span><p>Everything committed <b>before</b> the checkpoint is already on disk, so recovery ignores it. Everything after the checkpoint is recovery's working area.</p></div>
+</section>
+
+<section class="sheet chapter" id="l10"><span class="kicker">Lesson 10</span><h2>Where and when data is updated</h2><p class="src">Lecture 15 · slide 14</p>
+<h3>Where?</h3>
+<div class="grid2">
+<div class="card"><h4>In-place update</h4><p>Writes a modified buffer to the <b>same</b> original file block.</p></div>
+<div class="card"><h4>Shadow update</h4><p>Writes a modified buffer to a <b>different</b> disk block.</p></div>
+</div>
+<h3>When?</h3>
+<table class="t"><tr><th>Technique</th><th>When disk is updated</th><th>Policies</th></tr>
+<tr><td><b>Deferred update</b></td><td>All modified items in cache are written <b>after</b> the transaction ends execution / commits</td><td>No-steal / no-force</td></tr>
+<tr><td><b>Immediate update</b></td><td>Once an item is modified in cache, the disk copy <b>can</b> be updated right away</td><td>Steal/no-force and steal/force</td></tr></table>
+<div class="box key"><span class="tag">Key idea</span><p>Deferred = wait for commit, so nothing uncommitted reaches disk. Immediate = write whenever, so recovery must clean up both directions.</p></div>
+</section>
+
+<section class="sheet chapter" id="l11"><span class="kicker">Lesson 11</span><h2>Roll-back (undo) and roll-forward (redo)</h2><p class="src">Lecture 15 · slide 15</p>
+<div class="grid2">
+<div class="card"><h4>Transaction roll-back / undo</h4><p>Used when a transaction fails <b>during</b> execution.</p><ol><li>Restore all <b>BFIMs</b> to disk.</li><li>Check for <b>cascade rollback</b> — if the concurrency-control mechanism doesn't guarantee a cascadeless schedule.</li></ol></div>
+<div class="card"><h4>Transaction roll-forward / redo</h4><p>Used when a transaction fails <b>after</b> it finishes execution.</p><ol><li>Restore all <b>AFIMs</b> onto disk.</li></ol></div>
+</div>
+<figure class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="Undo restores BFIM, redo restores AFIM">
+<rect x="40" y="45" width="240" height="80" rx="10" fill="#fbe5e2" stroke="#b8322a" stroke-width="2"/><text x="160" y="78" text-anchor="middle" font-weight="700">UNDO ← BFIM</text><text x="160" y="102" text-anchor="middle" font-size="13">old values back on disk</text>
+<rect x="360" y="45" width="240" height="80" rx="10" fill="#e0f3e8" stroke="#1f7a4d" stroke-width="2"/><text x="480" y="78" text-anchor="middle" font-weight="700">REDO → AFIM</text><text x="480" y="102" text-anchor="middle" font-size="13">new values onto disk</text></svg>
+<figcaption>Undo travels backward to before images; redo travels forward to after images.</figcaption></figure>
+</section>
+
+<section class="sheet chapter" id="l12"><span class="kicker">Lesson 12</span><h2>Deferred update: no-undo/redo</h2><p class="src">Lecture 15 · slides 16–17</p>
+<p class="lead">Deferred update is <b>no-undo/redo (no-steal/no-force)</b>: the DBMS records all updates in the log but postpones all updates to the database on disk until the transaction commits.</p>
+<table class="t"><tr><th>Phase</th><th>What happens</th></tr>
+<tr><td><b>During execution</b></td><td>Updates are recorded in the log and the cache. Dirty buffers are <b>pinned (pin = 1)</b> so they cannot be flushed.</td></tr>
+<tr><td><b>During commit</b></td><td>Log updates are forced to disk (WAL). Dirty blocks are <b>unpinned (pin = 0)</b>.</td></tr>
+<tr><td><b>During recovery</b></td><td>All operations of all transactions with a <b>commit entry</b> in the log should be <b>redone</b>. Nothing is undone.</td></tr></table>
+<div class="box key"><span class="tag">Key idea</span><p>Because uncommitted data never reached disk, there is nothing to undo. Because committed data may still sit in the buffer, redo is mandatory.</p></div>
+</section>
+
+<section class="sheet chapter" id="l13"><span class="kicker">Lesson 13</span><h2>The deferred procedure and which transactions are redone</h2><p class="src">Lecture 15 · slides 18–19</p>
+<p class="lead">All committed transactions must be redone — the lecture's question is “till when?!” The answer: all committed transactions <b>since the last checkpoint</b>.</p>
+<div class="flow">
+<div class="step"><b class="n">1</b><span>Navigate the log file from the bottom up to the latest checkpoint.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">2</b><span>Prepare the <b>commit list</b>: all committed transactions since the latest checkpoint.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">3</b><span>Prepare the <b>active list</b>: all running transactions.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">4</b><span>For each write entry of a commit-list transaction, write the <b>AFIM</b> to disk in log order (<b>top to bottom</b>).</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">5</b><span>Active-list transactions: no recovery action, but they must be <b>cancelled and restarted</b>.</span></div>
+</div>
+<p><b>Recovery is idempotent</b>: it always gives the same result even if applied multiple times, which prevents corruption if failure occurs during recovery itself.</p>
+<figure class="figure"><svg viewBox="0 0 640 230" role="img" aria-label="Which transactions are redone">
+<line x1="60" y1="190" x2="600" y2="190" stroke="#1d1b26" stroke-width="2"/><text x="600" y="210" text-anchor="end" font-size="13">Time</text>
+<line x1="220" y1="30" x2="220" y2="190" stroke="#b5770c" stroke-width="2"/><text x="220" y="215" text-anchor="middle" font-size="13">checkpoint t1</text>
+<line x1="560" y1="30" x2="560" y2="190" stroke="#b8322a" stroke-width="2"/><text x="560" y="215" text-anchor="middle" font-size="13">crash t2</text>
+<text x="70" y="55" font-weight="700">T1</text><line x1="100" y1="50" x2="200" y2="50" stroke="#1f7a4d" stroke-width="3"/>
+<text x="70" y="85" font-weight="700">T3</text><line x1="100" y1="80" x2="300" y2="80" stroke="#2459a8" stroke-width="3"/>
+<text x="320" y="65" font-weight="700">T2</text><line x1="350" y1="60" x2="470" y2="60" stroke="#2459a8" stroke-width="3"/>
+<text x="70" y="120" font-weight="700">T4</text><line x1="100" y1="115" x2="560" y2="115" stroke="#b8322a" stroke-width="3"/>
+<text x="250" y="155" font-weight="700">T5</text><line x1="280" y1="150" x2="560" y2="150" stroke="#b8322a" stroke-width="3"/>
+<text x="60" y="25" font-size="13">T1: no action (on disk due to checkpoint) · T2, T3: redone · T4, T5: no action (restarted)</text></svg>
+<figcaption>The lecture's timeline: committed before the checkpoint needs nothing, committed after it is redone, still active at the crash is restarted.</figcaption></figure>
+<ul>
+<li><b>BFIM (undo entries) need not be stored</b> in the log, since no undo will take place. Only <b>AFIM (redo entries)</b> are needed.</li>
+<li><b>Read entries are not required</b> if concurrency control guarantees serializability and avoids cascade aborts; they might be stored for auditing only.</li>
+</ul>
+</section>
+
+<section class="sheet chapter" id="l14"><span class="kicker">Lesson 14</span><h2>Deferred example and exercise, worked</h2><p class="src">Lecture 15 · slides 20–21</p>
+<h3>The lecture example</h3>
+<pre class="code">[Write_item, T0, X, 5]
+[Start_Transaction, T1]
+[Commit, T0]
+[write_item, T1, X, 6]
+[Start_Transaction, T2]
+[write_item, T1, Z, 0]
+[write_item, T2, Y, 2]
+[Commit, T1]
+[Checkpoint]
+[write_item, T2, X, 4]
+[write_item, T2, Z, 5]
+[Start_Transaction, T3]
+[Commit, T2]
+[write_item, T3, Z, 3]
+[write_item, T3, X, 2]
+System Crash</pre>
+<p>Recovery is only concerned with the area <b>after the last checkpoint</b>. T0 and T1 committed before it, so their effects were flushed at the checkpoint: by checkpoint time <code>X = 5</code>, then <code>X = 6</code>, and <code>Z = 0</code> were on disk.</p>
+<table class="t"><tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Redo list</td><td><b>{T2}</b> — committed after the checkpoint</td></tr>
+<tr><td>Undo list</td><td><b>{}</b> — always empty in deferred update</td></tr>
+<tr><td>Redo actions for T2</td><td><code>Y = 2</code>, then <code>X = 4</code>, then <code>Z = 5</code> (log order, top to bottom)</td></tr>
+<tr><td>T3</td><td>Active at crash: cancelled and restarted, no redo of Z=3 or X=2</td></tr>
+<tr><td>Block Y bits at checkpoint</td><td>Dirty bit = <b>1</b> (modified by T2), pin-unpin = <b>1</b> (T2 uncommitted, cannot flush)</td></tr></table>
+<h3>The lecture exercise</h3>
+<pre class="code">[Start_Transaction, T1]
+[write_item, T1, D, 20]
+[Commit, T1]
+[Checkpoint]
+[Start_Transaction, T4]
+[write_item, T4, B, 15]
+[write_item, T4, A, 20]
+[Commit, T4]
+[Start_Transaction, T2]
+[write_item, T2, B, 12]
+[Start_Transaction, T3]
+[write_item, T3, A, 30]
+[write_item, T2, D, 25]
+System Crash</pre>
+<table class="t"><tr><th>Question</th><th>Lecture answer</th></tr>
+<tr><td>Redo list</td><td><b>{T4}</b> — committed after the last checkpoint</td></tr>
+<tr><td>Undo list</td><td><b>NONE</b></td></tr>
+<tr><td>Restarted</td><td><b>{T2, T3}</b> — active at crash time</td></tr>
+<tr><td>A, B, D before recovery</td><td>Not all BFIM values are available: this log stores no before images</td></tr>
+<tr><td>A, B, D after recovery</td><td><b>A = 20, B = 15, D = 20</b></td></tr></table>
+<div class="box lecture"><span class="tag">Lecture point</span><p>When recovery and concurrency control meet: if the CC mechanism does not prevent cascading rollback, recovery <b>must</b> check for cascade rollbacks, so read log entries must be stored. In this strict example no cascade check is needed, as write operations are exclusive until commit.</p></div>
+</section>
+
+<section class="sheet chapter" id="l15"><span class="kicker">Lesson 15</span><h2>Deferred update: pros and cons</h2><p class="src">Lecture 15 · slide 23</p>
+<div class="grid2">
+<div class="card"><h4>✓ Pros</h4><ul><li>Successful when transactions are usually <b>short</b> and apply a <b>limited number of updates</b>.</li><li>It <b>never needs undo</b>.</li></ul></div>
+<div class="card"><h4>✕ Cons</h4><ul><li>Not suitable for <b>long transactions</b>, which might occupy the buffer: as no-steal/no-force, dirty blocks move from buffer to hard disk only when the commit point is reached.</li><li>Only transactions with commit records move from buffer to disk; other active transactions remain in the buffer until they commit.</li></ul></div>
+</div>
+<div class="sticky">Short transactions? Deferred is sweet. Long ones? The buffer chokes.</div>
+</section>
+
+<section class="sheet chapter" id="l16"><span class="kicker">Lesson 16</span><h2>Immediate update undo/redo (steal/no-force)</h2><p class="src">Lecture 15 · slides 24–26</p>
+<p class="lead">In immediate update, when a transaction issues an update command the database on disk can be updated <b>immediately</b>, without waiting for the commit point.</p>
+<div class="grid2">
+<div class="card"><h4>Undo/redo — steal/no-force</h4><p>Transactions may apply updates on disk <b>before commit</b> (steal), and may commit <b>before</b> their changes are recorded to disk (no-force). Therefore <b>both undo and redo are required</b>, for uncommitted and committed transactions respectively.</p></div>
+<div class="card"><h4>Undo/no-redo — steal/force</h4><p>All updates of a transaction are recorded on disk <b>before</b> the transaction commits. Without the no-force step, the algorithm is steal/force, called undo/no-redo (Lesson 19).</p></div>
+</div>
+<table class="t"><tr><th>Phase</th><th>Undo/redo actions</th></tr>
+<tr><td><b>During execution</b></td><td>Updates recorded in log and cache; dirty buffers are flushed (steal).</td></tr>
+<tr><td><b>During commit</b></td><td>Commit written to log; log updates forced to disk (WAL). Data blocks need not follow (no-force).</td></tr>
+<tr><td><b>During recovery</b></td><td>Committed transactions <b>redone</b> (AFIM to disk); uncommitted transactions <b>undone</b> (BFIM to disk).</td></tr></table>
+</section>
+
+<section class="sheet chapter" id="l17"><span class="kicker">Lesson 17</span><h2>The undo/redo procedure, step by step</h2><p class="src">Lecture 15 · slide 27</p>
+<div class="flow">
+<div class="step"><b class="n">1</b><span>Prepare the <b>commit list</b>: committed transactions since the latest checkpoint.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">2</b><span>Prepare the <b>active list</b>: all running transactions.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">3</b><span><b>Undo first:</b> for active-list transactions, write the <b>BFIM</b> to disk in <b>reverse</b> log order (<b>bottom to top</b>).</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">4</b><span><b>Redo next:</b> for each write entry of a commit-list transaction, write the <b>AFIM</b> to disk in log order (<b>top to bottom</b>).</span></div>
+</div>
+<figure class="figure"><svg viewBox="0 0 640 230" role="img" aria-label="Undo redo timeline">
+<line x1="60" y1="190" x2="600" y2="190" stroke="#1d1b26" stroke-width="2"/><text x="600" y="210" text-anchor="end" font-size="13">Time</text>
+<line x1="220" y1="30" x2="220" y2="190" stroke="#b5770c" stroke-width="2"/><text x="220" y="215" text-anchor="middle" font-size="13">checkpoint</text>
+<line x1="560" y1="30" x2="560" y2="190" stroke="#b8322a" stroke-width="2"/><text x="560" y="215" text-anchor="middle" font-size="13">crash</text>
+<text x="70" y="55" font-weight="700">T1</text><line x1="100" y1="50" x2="200" y2="50" stroke="#1f7a4d" stroke-width="3"/>
+<text x="70" y="85" font-weight="700">T3</text><line x1="100" y1="80" x2="300" y2="80" stroke="#2459a8" stroke-width="3"/>
+<text x="320" y="65" font-weight="700">T2</text><line x1="350" y1="60" x2="470" y2="60" stroke="#2459a8" stroke-width="3"/>
+<text x="70" y="120" font-weight="700">T4</text><line x1="100" y1="115" x2="560" y2="115" stroke="#b8322a" stroke-width="3"/>
+<text x="250" y="155" font-weight="700">T5</text><line x1="280" y1="150" x2="560" y2="150" stroke="#b8322a" stroke-width="3"/>
+<text x="60" y="25" font-size="13">T1: no action (checkpoint) · T2, T3: redo · T4, T5: undone</text></svg>
+<figcaption>Same timeline as deferred, different fate for the active pair: here T4 and T5 are undone, because steal may have put their changes on disk.</figcaption></figure>
+<div class="box watch"><span class="tag">Watch out</span><p>Order matters twice: undo runs <b>bottom to top</b> so the oldest BFIM wins last; redo runs <b>top to bottom</b> so the newest AFIM wins last. And undo happens before redo.</p></div>
+</section>
+
+<section class="sheet chapter" id="l18"><span class="kicker">Lesson 18</span><h2>Undo/redo example and exercise, worked</h2><p class="src">Lecture 15 · slides 28, 30</p>
+<h3>The lecture example</h3>
+<pre class="code">[Start_Transaction, T0]
+[Write_item, T0, L, 2, 4]
+[Start_Transaction, T1]
+[Write_item, T0, W, 10, 7]
+[write_item, T1, X, 5, 6]
+[Start_Transaction, T2]
+[write_item, T1, Z, 1, 0]
+[write_item, T2, Y, 1, 2]
+[Commit, T1]
+[Checkpoint]
+[Start_Transaction, T3]
+[write_item, T3, Z, 0, 3]
+[read_item, T2, Z]
+[write_item, T2, Z, 3, 5]
+[Commit, T2]
+[write_item, T3, X, 6, 2]
+System Crash</pre>
+<p>T1 committed before the checkpoint, so X=6 and Z=0 are already on disk. T2 committed after it: <b>redo</b>. T0 and T3 never committed: <b>undo</b> — T0 started before the checkpoint but was still active, so it is undone too.</p>
+<table class="t"><tr><th>Step</th><th>Action</th><th>Why</th></tr>
+<tr><td>Undo 1</td><td>Make sure <code>X = 6</code></td><td>T3 wrote X 6→2; restore BFIM 6</td></tr>
+<tr><td>Undo 2</td><td>Make sure <code>Z = 0</code></td><td>T3 wrote Z 0→3; restore BFIM 0</td></tr>
+<tr><td>Undo 3</td><td>Make sure <code>W = 10</code></td><td>T0 wrote W 10→7; restore BFIM 10</td></tr>
+<tr><td>Undo 4</td><td>Make sure <code>L = 2</code></td><td>T0 wrote L 2→4; restore BFIM 2</td></tr>
+<tr><td>Redo 1</td><td>Set <code>Z = 5</code></td><td>T2's AFIM, after undo cleared T3's Z</td></tr>
+<tr><td>Redo 2</td><td>Set <code>Y = 2</code></td><td>T2's AFIM</td></tr></table>
+<p>Notice the choreography on Z: undo first puts Z back to 0, then redo sets the committed value 5. Reversing the phases would lose T2's commit.</p>
+<h3>The lecture exercise</h3>
+<p>Same log shape as Lesson 14's exercise, but now write records carry BFIM and AFIM, and the technique is undo/redo.</p>
+<table class="t"><tr><th>Question</th><th>Lecture answer</th></tr>
+<tr><td>Redone</td><td><b>T4</b></td></tr>
+<tr><td>Undone</td><td><b>T2, T3</b></td></tr>
+<tr><td>Undo actions</td><td>1. Set D = 20 &nbsp; 2. Set A = 20 &nbsp; 3. Set B = 15</td></tr>
+<tr><td>Redo actions</td><td>4. Set B = 15 &nbsp; 5. Set A = 20</td></tr>
+<tr><td>Possible A, D at crash</td><td>A ∈ {0, 20, 30} and D ∈ {20, 25} — steal makes several values possible</td></tr>
+<tr><td>A, B, D after recovery</td><td><b>A = 20, B = 15, D = 20</b></td></tr></table>
+<div class="box lecture"><span class="tag">Lecture point</span><p>What if steal/force (undo/no-redo) were applied instead? <b>No redo is needed</b>; at crash time A = 30 and D = 25 exactly, and each data item has only one possible value at each step — no multivalued items.</p></div>
+</section>
+
+<section class="sheet chapter" id="l19"><span class="kicker">Lesson 19</span><h2>Undo/no-redo, catastrophic failure, and telling the families apart</h2><p class="src">Lecture 15 · slides 24, 30–31, 33</p>
+<h3>Undo/no-redo (steal/force)</h3>
+<p>All updates are recorded on disk before the transaction commits, and commit forces its pages out. Committed work is already on disk, so recovery only <b>undoes</b> the uncommitted — no redo, and no uncertainty about values at crash time.</p>
+<h3>Catastrophic failure</h3>
+<p>Media failure destroys the disk itself, so no log on that disk can save you. The lecture's whole answer: <b>backup the database and the log on external secondary device(s) / archives</b>.</p>
+<h3>Deferred or immediate? Read the log</h3>
+<p>The lecture closes with an exercise: given a log, is the DBMS using deferred or immediate update? The answer shown is <b>immediate update</b>. The tell: write records carry <b>both BFIM and AFIM</b> — undo information exists because uncommitted changes may already be on disk. A deferred log needs AFIM only.</p>
+<table class="t"><tr><th>Family</th><th>Policies</th><th>Undo?</th><th>Redo?</th><th>Log needs</th></tr>
+<tr><td>Deferred update</td><td>No-steal / no-force</td><td>No</td><td>Yes</td><td>AFIM only</td></tr>
+<tr><td>Immediate undo/redo</td><td>Steal / no-force</td><td>Yes</td><td>Yes</td><td>BFIM + AFIM</td></tr>
+<tr><td>Immediate undo/no-redo</td><td>Steal / force</td><td>Yes</td><td>No</td><td>BFIM + AFIM</td></tr></table>
+</section>
+
+<section class="sheet chapter" id="l20"><span class="kicker">Lesson 20</span><h2>Exam method, cheat sheet, and dictionary</h2><p class="src">Lecture 15 · whole lecture</p>
+<h3>Exam method for any recovery log</h3>
+<div class="flow">
+<div class="step"><b class="n">1</b><span>Name the technique from the policies or the log shape (AFIM only = deferred; BFIM+AFIM = immediate).</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">2</b><span>Mark the <b>last checkpoint</b> and the crash. Everything before the checkpoint is already on disk.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">3</b><span>Build the <b>commit list</b> (committed after checkpoint → redo) and <b>active list</b> (no commit → undo or restart).</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">4</b><span>Undo active transactions <b>bottom to top</b> with BFIMs, then redo committed ones <b>top to bottom</b> with AFIMs.</span></div><div class="arrow">↓</div>
+<div class="step"><b class="n">5</b><span>State final values, restarted transactions, and any bit values (dirty/pin) the question asks for.</span></div>
+</div>
+<h3>Cheat sheet</h3>
+<table class="t"><tr><th>Signal in the question</th><th>Answer it points to</th></tr>
+<tr><td>Uncommitted changes may be on disk</td><td>Steal → undo required</td></tr>
+<tr><td>Committed pages may still be in buffer</td><td>No-force → redo required</td></tr>
+<tr><td>Dirty buffers pinned until commit</td><td>Deferred update, no-undo/redo</td></tr>
+<tr><td>Log write records have old and new values</td><td>Immediate update</td></tr>
+<tr><td>Committed before checkpoint</td><td>No action — already on disk</td></tr>
+<tr><td>Active at crash, deferred</td><td>Cancel and restart, no undo</td></tr>
+<tr><td>Active at crash, immediate</td><td>Undo BFIMs, bottom to top</td></tr>
+<tr><td>Disk destroyed / fire / head crash</td><td>External backup of DB + log</td></tr></table>
+<h3>Dictionary</h3>
+<table class="t"><tr><th>Term</th><th>One-line meaning</th></tr>
+<tr><td>BFIM</td><td>Before image: value before a write; undo restores it.</td></tr>
+<tr><td>AFIM</td><td>After image: value after a write; redo reapplies it.</td></tr>
+<tr><td>WAL</td><td>Flush the log entry before the data block; all log entries before commit completes.</td></tr>
+<tr><td>Dirty bit</td><td>1 = buffer modified.</td></tr>
+<tr><td>Pin-unpin bit</td><td>1 = buffer cannot be flushed; 0 = it could be.</td></tr>
+<tr><td>Checkpoint</td><td>Flush dirty buffers, log a checkpoint record with active list, resume.</td></tr>
+<tr><td>Idempotent recovery</td><td>Reapplying recovery gives the same result; safe if it crashes midway.</td></tr>
+<tr><td>Cascade rollback</td><td>Undoing one transaction forces undo of others that read its work; checked when CC is not cascadeless.</td></tr></table>
+</section>
+<section class="sheet chapter" id="quiz"><span class="kicker">Practice</span><h2>40 questions</h2><p class="lead">Closed-book first. Every question comes from Lecture 15: failures, log, policies, checkpoint, deferred and immediate update, and the worked examples.</p><div class="q"><span class="qn">1</span>Deadlock and incorrect input are examples of which failure type?<ol class="opts"><li data-l="a">Media failure</li><li data-l="b">Transaction failure</li><li data-l="c">System failure</li><li data-l="d">Catastrophic failure</li></ol></div><div class="q"><span class="qn">2</span>Disk head crash, fire and sabotage are:<ol class="opts"><li data-l="a">Transaction failures</li><li data-l="b">System failures</li><li data-l="c">Media failures</li><li data-l="d">Cascade rollbacks</li></ol></div><div class="q"><span class="qn">3</span>A transaction is interrupted during execution. Recovery must:<ol class="opts"><li data-l="a">Redo its AFIMs</li><li data-l="b">Revert to the last consistent state</li><li data-l="c">Take an external backup</li><li data-l="d">Restart the checkpoint</li></ol></div><div class="q"><span class="qn">4</span>A transaction finished but its effects are not yet on the DB. Recovery must:<ol class="opts"><li data-l="a">Undo it</li><li data-l="b">Confirm its changes were reflected on the DB</li><li data-l="c">Abort it</li><li data-l="d">Ignore it</li></ol></div><div class="q"><span class="qn">5</span>The system log is:<ol class="opts"><li data-l="a">A volatile memory buffer</li><li data-l="b">A sequential file stored on disk</li><li data-l="c">The lock table</li><li data-l="d">A shadow copy of the DB</li></ol></div><div class="q"><span class="qn">6</span>Which record means T changed X from old to new value?<ol class="opts"><li data-l="a">[read_item, T, X]</li><li data-l="b">[commit, T]</li><li data-l="c">[write_item, T, X, old, new]</li><li data-l="d">[abort, T]</li></ol></div><div class="q"><span class="qn">7</span>[commit, T] means:<ol class="opts"><li data-l="a">T started</li><li data-l="b">T read an item</li><li data-l="c">T completed successfully and its effect can be recorded permanently</li><li data-l="d">T was aborted</li></ol></div><div class="q"><span class="qn">8</span>In the lecture log example, T1 writes X with BFIM/AFIM:<ol class="opts"><li data-l="a">200 / 100</li><li data-l="b">100 / 200</li><li data-l="c">50 / 100</li><li data-l="d">200 / 200</li></ol></div><div class="q"><span class="qn">9</span>Back P and Next P in the log example point to:<ol class="opts"><li data-l="a">Previous/next record of the same transaction</li><li data-l="b">Previous/next block on disk</li><li data-l="c">Old/new value</li><li data-l="d">Checkpoint/crash</li></ol></div><div class="q"><span class="qn">10</span>Caching is:<ol class="opts"><li data-l="a">Writing a modified page to disk</li><li data-l="b">Bringing a DB block from disk into main memory</li><li data-l="c">Deleting a buffer</li><li data-l="d">Logging a commit</li></ol></div><div class="q"><span class="qn">11</span>Flushing is done:<ol class="opts"><li data-l="a">Only at commit</li><li data-l="b">To free space or for recovery purposes</li><li data-l="c">Never for dirty buffers</li><li data-l="d">Before caching</li></ol></div><div class="q"><span class="qn">12</span>Dirty bit = 1 means:<ol class="opts"><li data-l="a">Buffer unmodified</li><li data-l="b">Buffer modified</li><li data-l="c">Buffer pinned</li><li data-l="d">Buffer empty</li></ol></div><div class="q"><span class="qn">13</span>Pin-unpin bit = 1 means:<ol class="opts"><li data-l="a">Buffer could be flushed</li><li data-l="b">Buffer can't be flushed</li><li data-l="c">Buffer is clean</li><li data-l="d">Buffer is committed</li></ol></div><div class="q"><span class="qn">14</span>WAL ensures the BFIM log entry is flushed:<ol class="opts"><li data-l="a">After the data block</li><li data-l="b">Before the BFIM is overwritten with AFIM on disk</li><li data-l="c">Only at checkpoint</li><li data-l="d">After commit completes</li></ol></div><div class="q"><span class="qn">15</span>Second WAL action: all log entries must reach disk before:<ol class="opts"><li data-l="a">A read executes</li><li data-l="b">A commit is considered complete</li><li data-l="c">Caching starts</li><li data-l="d">A checkpoint</li></ol></div><div class="q"><span class="qn">16</span>Steal policy allows flushing modified pages:<ol class="opts"><li data-l="a">Only after commit</li><li data-l="b">Anytime, before or after commit</li><li data-l="c">Never</li><li data-l="d">Only at checkpoint</li></ol></div><div class="q"><span class="qn">17</span>Steal implies recovery needs:<ol class="opts"><li data-l="a">Redo only</li><li data-l="b">Undo</li><li data-l="c">Neither</li><li data-l="d">External backup</li></ol></div><div class="q"><span class="qn">18</span>No-steal means uncommitted modified pages:<ol class="opts"><li data-l="a">Are forced to disk</li><li data-l="b">Must remain in the buffer</li><li data-l="c">Are deleted</li><li data-l="d">Are shadowed</li></ol></div><div class="q"><span class="qn">19</span>Force policy at commit writes:<ol class="opts"><li data-l="a">No pages</li><li data-l="b">All modified pages of the transaction to disk</li><li data-l="c">Only the log</li><li data-l="d">Only read pages</li></ol></div><div class="q"><span class="qn">20</span>No-force implies recovery needs:<ol class="opts"><li data-l="a">Undo only</li><li data-l="b">Redo</li><li data-l="c">Neither</li><li data-l="d">Cascade rollback</li></ol></div><div class="q"><span class="qn">21</span>Most common technique in the lecture:<ol class="opts"><li data-l="a">No-steal/force</li><li data-l="b">Steal/no-force</li><li data-l="c">No-steal/no-force</li><li data-l="d">Steal/force</li></ol></div><div class="q"><span class="qn">22</span>Checkpointing is used to:<ol class="opts"><li data-l="a">Prevent deadlock</li><li data-l="b">Speed up recovery after system failure</li><li data-l="c">Replace the log</li><li data-l="d">Force aborts</li></ol></div><div class="q"><span class="qn">23</span>Checkpoint step order starts with:<ol class="opts"><li data-l="a">Resume execution</li><li data-l="b">Suspend transactions temporarily</li><li data-l="c">Write checkpoint record</li><li data-l="d">Force dirty buffers</li></ol></div><div class="q"><span class="qn">24</span>The checkpoint record includes:<ol class="opts"><li data-l="a">All BFIMs</li><li data-l="b">List of active transactions</li><li data-l="c">The lock table</li><li data-l="d">Redo list only</li></ol></div><div class="q"><span class="qn">25</span>In-place update writes the modified buffer to:<ol class="opts"><li data-l="a">A different disk block</li><li data-l="b">The same original file block</li><li data-l="c">The log only</li><li data-l="d">Cache only</li></ol></div><div class="q"><span class="qn">26</span>Deferred update writes modified items to disk:<ol class="opts"><li data-l="a">Immediately on update</li><li data-l="b">After the transaction ends/commits</li><li data-l="c">Before execution</li><li data-l="d">At checkpoint only</li></ol></div><div class="q"><span class="qn">27</span>Immediate update policies are:<ol class="opts"><li data-l="a">No-steal/no-force</li><li data-l="b">Steal/no-force and steal/force</li><li data-l="c">Force only</li><li data-l="d">No-steal/force</li></ol></div><div class="q"><span class="qn">28</span>Roll-back restores:<ol class="opts"><li data-l="a">AFIMs</li><li data-l="b">BFIMs</li><li data-l="c">Read values</li><li data-l="d">Checkpoint records</li></ol></div><div class="q"><span class="qn">29</span>Deferred update is also called:<ol class="opts"><li data-l="a">Undo/redo</li><li data-l="b">No-undo/redo</li><li data-l="c">Undo/no-redo</li><li data-l="d">Shadow update</li></ol></div><div class="q"><span class="qn">30</span>During deferred execution, dirty buffers are:<ol class="opts"><li data-l="a">Flushed immediately</li><li data-l="b">Pinned (pin = 1)</li><li data-l="c">Deleted</li><li data-l="d">Forced</li></ol></div><div class="q"><span class="qn">31</span>Deferred recovery redoes committed transactions since:<ol class="opts"><li data-l="a">Start of log</li><li data-l="b">The last checkpoint</li><li data-l="c">The crash</li><li data-l="d">Their start</li></ol></div><div class="q"><span class="qn">32</span>Recovery is idempotent means:<ol class="opts"><li data-l="a">It runs once only</li><li data-l="b">Reapplying it gives the same result</li><li data-l="c">It needs no log</li><li data-l="d">It never restarts transactions</li></ol></div><div class="q"><span class="qn">33</span>Deferred example: redo list after crash is:<ol class="opts"><li data-l="a">{T1}</li><li data-l="b">{T2}</li><li data-l="c">{T3}</li><li data-l="d">{T0, T2}</li></ol></div><div class="q"><span class="qn">34</span>Deferred exercise: A, B, D after recovery:<ol class="opts"><li data-l="a">30, 12, 25</li><li data-l="b">20, 15, 20</li><li data-l="c">20, 12, 20</li><li data-l="d">30, 15, 20</li></ol></div><div class="q"><span class="qn">35</span>Deferred update suits:<ol class="opts"><li data-l="a">Long transactions</li><li data-l="b">Short transactions with limited updates</li><li data-l="c">Media failure</li><li data-l="d">Huge buffers only</li></ol></div><div class="q"><span class="qn">36</span>Undo/redo procedure order is:<ol class="opts"><li data-l="a">Redo then undo</li><li data-l="b">Undo active (bottom to top), then redo committed (top to bottom)</li><li data-l="c">Both top to bottom</li><li data-l="d">Checkpoint then crash</li></ol></div><div class="q"><span class="qn">37</span>Undo/redo example: T0 is undone because it:<ol class="opts"><li data-l="a">Committed before checkpoint</li><li data-l="b">Never committed</li><li data-l="c">Read Z</li><li data-l="d">Started after T3</li></ol></div><div class="q"><span class="qn">38</span>Undo/redo exercise: possible A values at crash:<ol class="opts"><li data-l="a">{20} only</li><li data-l="b">{0, 20, 30}</li><li data-l="c">{30} only</li><li data-l="d">{0, 30}</li></ol></div><div class="q"><span class="qn">39</span>Steal/force (undo/no-redo) needs no redo because:<ol class="opts"><li data-l="a">Nothing commits</li><li data-l="b">Committed updates are already on disk</li><li data-l="c">Log is empty</li><li data-l="d">Buffers are pinned</li></ol></div><div class="q"><span class="qn">40</span>Catastrophic failure is handled by:<ol class="opts"><li data-l="a">Undo</li><li data-l="b">Redo</li><li data-l="c">Backup DB and log on external secondary devices/archives</li><li data-l="d">Checkpointing</li></ol></div></section><section class="sheet chapter" id="key"><span class="kicker">Answer key</span><h2>Answers &amp; explanations</h2><div class="ans"><span class="qn">1</span><b class="a">b) Transaction failure</b> — Both stop the transaction itself.</div><div class="ans"><span class="qn">2</span><b class="a">c) Media failures</b> — The storage itself is damaged or lost.</div><div class="ans"><span class="qn">3</span><b class="a">b) Revert to the last consistent state</b> — Unfinished work is undone.</div><div class="ans"><span class="qn">4</span><b class="a">b) Confirm its changes were reflected on the DB</b> — Finished work is redone/confirmed.</div><div class="ans"><span class="qn">5</span><b class="a">b) A sequential file stored on disk</b> — It tracks all transaction operations on disk.</div><div class="ans"><span class="qn">6</span><b class="a">c) [write_item, T, X, old, new]</b> — Write records carry both images.</div><div class="ans"><span class="qn">7</span><b class="a">c) T completed successfully and its effect can be recorded permanently</b> — Commit affirms permanent recording.</div><div class="ans"><span class="qn">8</span><b class="a">b) 100 / 200</b> — X changed 100 to 200.</div><div class="ans"><span class="qn">9</span><b class="a">a) Previous/next record of the same transaction</b> — They chain one transaction's records.</div><div class="ans"><span class="qn">10</span><b class="a">b) Bringing a DB block from disk into main memory</b> — Load the block into a memory buffer.</div><div class="ans"><span class="qn">11</span><b class="a">b) To free space or for recovery purposes</b> — Modified pages go back to disk.</div><div class="ans"><span class="qn">12</span><b class="a">b) Buffer modified</b> — Dirty means changed in memory.</div><div class="ans"><span class="qn">13</span><b class="a">b) Buffer can't be flushed</b> — Pinned buffers stay in memory.</div><div class="ans"><span class="qn">14</span><b class="a">b) Before the BFIM is overwritten with AFIM on disk</b> — Log first, data second.</div><div class="ans"><span class="qn">15</span><b class="a">b) A commit is considered complete</b> — Commit completes only after its log is safe.</div><div class="ans"><span class="qn">16</span><b class="a">b) Anytime, before or after commit</b> — Uncommitted changes may reach disk.</div><div class="ans"><span class="qn">17</span><b class="a">b) Undo</b> — Uncommitted disk changes must be removed.</div><div class="ans"><span class="qn">18</span><b class="a">b) Must remain in the buffer</b> — Nothing uncommitted reaches disk.</div><div class="ans"><span class="qn">19</span><b class="a">b) All modified pages of the transaction to disk</b> — Committed changes are already stored.</div><div class="ans"><span class="qn">20</span><b class="a">b) Redo</b> — Committed pages may still be in buffer.</div><div class="ans"><span class="qn">21</span><b class="a">b) Steal/no-force</b> — Immediate update undo/redo.</div><div class="ans"><span class="qn">22</span><b class="a">b) Speed up recovery after system failure</b> — Recovery starts at the last checkpoint.</div><div class="ans"><span class="qn">23</span><b class="a">b) Suspend transactions temporarily</b> — Suspend, force, log, resume.</div><div class="ans"><span class="qn">24</span><b class="a">b) List of active transactions</b> — Active list is recorded.</div><div class="ans"><span class="qn">25</span><b class="a">b) The same original file block</b> — Shadow update uses a different block.</div><div class="ans"><span class="qn">26</span><b class="a">b) After the transaction ends/commits</b> — No-steal/no-force.</div><div class="ans"><span class="qn">27</span><b class="a">b) Steal/no-force and steal/force</b> — Disk copy can update right away.</div><div class="ans"><span class="qn">28</span><b class="a">b) BFIMs</b> — Undo writes before images.</div><div class="ans"><span class="qn">29</span><b class="a">b) No-undo/redo</b> — No-steal/no-force.</div><div class="ans"><span class="qn">30</span><b class="a">b) Pinned (pin = 1)</b> — Pinning enforces no-steal.</div><div class="ans"><span class="qn">31</span><b class="a">b) The last checkpoint</b> — Earlier commits are already on disk.</div><div class="ans"><span class="qn">32</span><b class="a">b) Reapplying it gives the same result</b> — Safe if failure hits during recovery.</div><div class="ans"><span class="qn">33</span><b class="a">b) {T2}</b> — Only T2 committed after checkpoint.</div><div class="ans"><span class="qn">34</span><b class="a">b) 20, 15, 20</b> — Redo T4 only; T2/T3 restarted.</div><div class="ans"><span class="qn">35</span><b class="a">b) Short transactions with limited updates</b> — Long ones occupy the buffer.</div><div class="ans"><span class="qn">36</span><b class="a">b) Undo active (bottom to top), then redo committed (top to bottom)</b> — BFIMs reverse, AFIMs forward.</div><div class="ans"><span class="qn">37</span><b class="a">b) Never committed</b> — Active transactions are undone.</div><div class="ans"><span class="qn">38</span><b class="a">b) {0, 20, 30}</b> — Steal makes several values possible.</div><div class="ans"><span class="qn">39</span><b class="a">b) Committed updates are already on disk</b> — Force writes pages at commit.</div><div class="ans"><span class="qn">40</span><b class="a">c) Backup DB and log on external secondary devices/archives</b> — The disk itself may be gone.</div></section></main>
+<script>
+(function () {
+  "use strict";
+  var pb = document.getElementById("printBtn");
+  if (pb) pb.addEventListener("click", function () { window.print(); });
+
+  var DATA = [{"q": "Deadlock and incorrect input are examples of which failure type?", "o": ["Media failure", "Transaction failure", "System failure", "Catastrophic failure"], "a": 1, "w": "Both stop the transaction itself."}, {"q": "Disk head crash, fire and sabotage are:", "o": ["Transaction failures", "System failures", "Media failures", "Cascade rollbacks"], "a": 2, "w": "The storage itself is damaged or lost."}, {"q": "A transaction is interrupted during execution. Recovery must:", "o": ["Redo its AFIMs", "Revert to the last consistent state", "Take an external backup", "Restart the checkpoint"], "a": 1, "w": "Unfinished work is undone."}, {"q": "A transaction finished but its effects are not yet on the DB. Recovery must:", "o": ["Undo it", "Confirm its changes were reflected on the DB", "Abort it", "Ignore it"], "a": 1, "w": "Finished work is redone/confirmed."}, {"q": "The system log is:", "o": ["A volatile memory buffer", "A sequential file stored on disk", "The lock table", "A shadow copy of the DB"], "a": 1, "w": "It tracks all transaction operations on disk."}, {"q": "Which record means T changed X from old to new value?", "o": ["[read_item, T, X]", "[commit, T]", "[write_item, T, X, old, new]", "[abort, T]"], "a": 2, "w": "Write records carry both images."}, {"q": "[commit, T] means:", "o": ["T started", "T read an item", "T completed successfully and its effect can be recorded permanently", "T was aborted"], "a": 2, "w": "Commit affirms permanent recording."}, {"q": "In the lecture log example, T1 writes X with BFIM/AFIM:", "o": ["200 / 100", "100 / 200", "50 / 100", "200 / 200"], "a": 1, "w": "X changed 100 to 200."}, {"q": "Back P and Next P in the log example point to:", "o": ["Previous/next record of the same transaction", "Previous/next block on disk", "Old/new value", "Checkpoint/crash"], "a": 0, "w": "They chain one transaction's records."}, {"q": "Caching is:", "o": ["Writing a modified page to disk", "Bringing a DB block from disk into main memory", "Deleting a buffer", "Logging a commit"], "a": 1, "w": "Load the block into a memory buffer."}, {"q": "Flushing is done:", "o": ["Only at commit", "To free space or for recovery purposes", "Never for dirty buffers", "Before caching"], "a": 1, "w": "Modified pages go back to disk."}, {"q": "Dirty bit = 1 means:", "o": ["Buffer unmodified", "Buffer modified", "Buffer pinned", "Buffer empty"], "a": 1, "w": "Dirty means changed in memory."}, {"q": "Pin-unpin bit = 1 means:", "o": ["Buffer could be flushed", "Buffer can't be flushed", "Buffer is clean", "Buffer is committed"], "a": 1, "w": "Pinned buffers stay in memory."}, {"q": "WAL ensures the BFIM log entry is flushed:", "o": ["After the data block", "Before the BFIM is overwritten with AFIM on disk", "Only at checkpoint", "After commit completes"], "a": 1, "w": "Log first, data second."}, {"q": "Second WAL action: all log entries must reach disk before:", "o": ["A read executes", "A commit is considered complete", "Caching starts", "A checkpoint"], "a": 1, "w": "Commit completes only after its log is safe."}, {"q": "Steal policy allows flushing modified pages:", "o": ["Only after commit", "Anytime, before or after commit", "Never", "Only at checkpoint"], "a": 1, "w": "Uncommitted changes may reach disk."}, {"q": "Steal implies recovery needs:", "o": ["Redo only", "Undo", "Neither", "External backup"], "a": 1, "w": "Uncommitted disk changes must be removed."}, {"q": "No-steal means uncommitted modified pages:", "o": ["Are forced to disk", "Must remain in the buffer", "Are deleted", "Are shadowed"], "a": 1, "w": "Nothing uncommitted reaches disk."}, {"q": "Force policy at commit writes:", "o": ["No pages", "All modified pages of the transaction to disk", "Only the log", "Only read pages"], "a": 1, "w": "Committed changes are already stored."}, {"q": "No-force implies recovery needs:", "o": ["Undo only", "Redo", "Neither", "Cascade rollback"], "a": 1, "w": "Committed pages may still be in buffer."}, {"q": "Most common technique in the lecture:", "o": ["No-steal/force", "Steal/no-force", "No-steal/no-force", "Steal/force"], "a": 1, "w": "Immediate update undo/redo."}, {"q": "Checkpointing is used to:", "o": ["Prevent deadlock", "Speed up recovery after system failure", "Replace the log", "Force aborts"], "a": 1, "w": "Recovery starts at the last checkpoint."}, {"q": "Checkpoint step order starts with:", "o": ["Resume execution", "Suspend transactions temporarily", "Write checkpoint record", "Force dirty buffers"], "a": 1, "w": "Suspend, force, log, resume."}, {"q": "The checkpoint record includes:", "o": ["All BFIMs", "List of active transactions", "The lock table", "Redo list only"], "a": 1, "w": "Active list is recorded."}, {"q": "In-place update writes the modified buffer to:", "o": ["A different disk block", "The same original file block", "The log only", "Cache only"], "a": 1, "w": "Shadow update uses a different block."}, {"q": "Deferred update writes modified items to disk:", "o": ["Immediately on update", "After the transaction ends/commits", "Before execution", "At checkpoint only"], "a": 1, "w": "No-steal/no-force."}, {"q": "Immediate update policies are:", "o": ["No-steal/no-force", "Steal/no-force and steal/force", "Force only", "No-steal/force"], "a": 1, "w": "Disk copy can update right away."}, {"q": "Roll-back restores:", "o": ["AFIMs", "BFIMs", "Read values", "Checkpoint records"], "a": 1, "w": "Undo writes before images."}, {"q": "Deferred update is also called:", "o": ["Undo/redo", "No-undo/redo", "Undo/no-redo", "Shadow update"], "a": 1, "w": "No-steal/no-force."}, {"q": "During deferred execution, dirty buffers are:", "o": ["Flushed immediately", "Pinned (pin = 1)", "Deleted", "Forced"], "a": 1, "w": "Pinning enforces no-steal."}, {"q": "Deferred recovery redoes committed transactions since:", "o": ["Start of log", "The last checkpoint", "The crash", "Their start"], "a": 1, "w": "Earlier commits are already on disk."}, {"q": "Recovery is idempotent means:", "o": ["It runs once only", "Reapplying it gives the same result", "It needs no log", "It never restarts transactions"], "a": 1, "w": "Safe if failure hits during recovery."}, {"q": "Deferred example: redo list after crash is:", "o": ["{T1}", "{T2}", "{T3}", "{T0, T2}"], "a": 1, "w": "Only T2 committed after checkpoint."}, {"q": "Deferred exercise: A, B, D after recovery:", "o": ["30, 12, 25", "20, 15, 20", "20, 12, 20", "30, 15, 20"], "a": 1, "w": "Redo T4 only; T2/T3 restarted."}, {"q": "Deferred update suits:", "o": ["Long transactions", "Short transactions with limited updates", "Media failure", "Huge buffers only"], "a": 1, "w": "Long ones occupy the buffer."}, {"q": "Undo/redo procedure order is:", "o": ["Redo then undo", "Undo active (bottom to top), then redo committed (top to bottom)", "Both top to bottom", "Checkpoint then crash"], "a": 1, "w": "BFIMs reverse, AFIMs forward."}, {"q": "Undo/redo example: T0 is undone because it:", "o": ["Committed before checkpoint", "Never committed", "Read Z", "Started after T3"], "a": 1, "w": "Active transactions are undone."}, {"q": "Undo/redo exercise: possible A values at crash:", "o": ["{20} only", "{0, 20, 30}", "{30} only", "{0, 30}"], "a": 1, "w": "Steal makes several values possible."}, {"q": "Steal/force (undo/no-redo) needs no redo because:", "o": ["Nothing commits", "Committed updates are already on disk", "Log is empty", "Buffers are pinned"], "a": 1, "w": "Force writes pages at commit."}, {"q": "Catastrophic failure is handled by:", "o": ["Undo", "Redo", "Backup DB and log on external secondary devices/archives", "Checkpointing"], "a": 2, "w": "The disk itself may be gone."}];
+  var host = document.getElementById("quiz");
+  if (!host || !DATA.length) return;
+
+  var wrap = document.createElement("div");
+  wrap.className = "no-print";
+  var h = document.createElement("h3");
+  h.textContent = "Interactive quiz — multiple choice (" + DATA.length + " questions)";
+  wrap.appendChild(h);
+  var intro = document.createElement("p");
+  intro.textContent = "Pick an answer to check it instantly. Your score updates as you go.";
+  wrap.appendChild(intro);
+
+  var scoreBox = document.createElement("div");
+  scoreBox.className = "iq-score";
+  scoreBox.innerHTML = '<span>Score <b id="iq-sc">0</b> / <span id="iq-st">' + DATA.length + '</span></span><span class="iq-meter"><i id="iq-bar"></i></span>';
+  var reset = document.createElement("button");
+  reset.className = "iq-reset";
+  reset.type = "button";
+  reset.textContent = "Reset quiz";
+  scoreBox.appendChild(reset);
+  wrap.appendChild(scoreBox);
+
+  var answered = {};
+  function refreshScore() {
+    var c = 0;
+    DATA.forEach(function (q, i) { if (answered[i] === q.a) c++; });
+    document.getElementById("iq-sc").textContent = c;
+    document.getElementById("iq-bar").style.width = (DATA.length ? (c / DATA.length) * 100 : 0) + "%";
+  }
+
+  DATA.forEach(function (q, qi) {
+    var box = document.createElement("div");
+    box.className = "iq-box";
+    var qt = document.createElement("p");
+    qt.className = "iq-q";
+    qt.textContent = (qi + 1) + ". " + q.q;
+    box.appendChild(qt);
+    var opts = document.createElement("div");
+    opts.className = "iq-opts";
+    var why = document.createElement("div");
+    why.className = "iq-why";
+    why.textContent = q.w || "";
+    q.o.forEach(function (opt, oi) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String.fromCharCode(65 + oi) + ". " + opt;
+      b.addEventListener("click", function () {
+        answered[qi] = oi;
+        Array.prototype.forEach.call(opts.children, function (x) { x.classList.remove("right", "wrongpick"); });
+        if (oi === q.a) { b.classList.add("right"); }
+        else {
+          b.classList.add("wrongpick");
+          opts.children[q.a].classList.add("right");
+        }
+        why.classList.add("show");
+        refreshScore();
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    box.appendChild(why);
+    wrap.appendChild(box);
+  });
+
+  reset.addEventListener("click", function () {
+    answered = {};
+    wrap.querySelectorAll(".iq-opts button").forEach(function (b) { b.classList.remove("right", "wrongpick"); });
+    wrap.querySelectorAll(".iq-why").forEach(function (w) { w.classList.remove("show"); });
+    refreshScore();
+  });
+
+  host.appendChild(wrap);
+  refreshScore();
+})();
+</script>
+<script>
+/* Website shell: sidebar, progress, search, prev/next, back-to-top.
+   Written fresh for the redesign/website-feel branch. */
+(function () {
+  "use strict";
+
+  function slugify(text, i) {
+    var s = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return "ws-" + (s || "section") + "-" + i;
+  }
+
+  function init() {
+    var chapters = Array.prototype.slice.call(
+      document.querySelectorAll("section.sheet.chapter")
+    );
+    var items = []; // {id, label, el}
+
+    if (chapters.length) {
+      chapters.forEach(function (sec, i) {
+        var h = sec.querySelector("h2");
+        var label = h ? h.textContent.trim() : "Section " + (i + 1);
+        if (!sec.id) sec.id = slugify(label, i);
+        items.push({ id: sec.id, label: label, el: sec });
+      });
+    } else {
+      // Dashboard (index.html): list the guide cards.
+      var cards = document.querySelectorAll(".guide-grid a, .card a, a.card");
+      Array.prototype.forEach.call(cards, function (a, i) {
+        var label = (a.querySelector("h3,h2") || a).textContent.trim().replace(/\s+/g, " ");
+        items.push({ id: null, label: label, el: a, href: a.getAttribute("href") });
+      });
+    }
+    if (!items.length) return;
+
+    document.body.classList.add("ws-on");
+
+    // --- progress bar ---
+    var bar = document.createElement("div");
+    bar.className = "ws-progress no-print";
+    document.body.appendChild(bar);
+    function onScroll() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      bar.style.width = pct + "%";
+      topBtn.classList.toggle("show", window.scrollY > 600);
+    }
+
+    // --- sidebar ---
+    var side = document.createElement("aside");
+    side.className = "ws-sidebar no-print";
+    side.setAttribute("aria-label", "Lesson navigation");
+    var title = document.createElement("h4");
+    title.textContent = chapters.length ? "Lessons" : "Guides";
+    side.appendChild(title);
+
+    var search = document.createElement("input");
+    search.className = "ws-search";
+    search.type = "search";
+    search.placeholder = chapters.length ? "Search lessons…" : "Search guides…";
+    search.setAttribute("aria-label", "Search");
+    side.appendChild(search);
+
+    var list = document.createElement("ol");
+    list.className = "ws-list";
+    var links = [];
+    items.forEach(function (it, i) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = it.href || "#" + it.id;
+      var n = document.createElement("span");
+      n.className = "ws-n";
+      n.textContent = String(i + 1).padStart(2, "0");
+      a.appendChild(n);
+      a.appendChild(document.createTextNode(it.label));
+      a.addEventListener("click", function () {
+        side.classList.remove("open");
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      links.push({ a: a, li: li, label: it.label.toLowerCase(), el: it.el });
+    });
+    side.appendChild(list);
+
+    var empty = document.createElement("div");
+    empty.className = "ws-empty";
+    empty.textContent = "No match.";
+    side.appendChild(empty);
+    document.body.appendChild(side);
+
+    // --- search filter + jump ---
+    search.addEventListener("input", function () {
+      var q = search.value.trim().toLowerCase();
+      var visible = 0;
+      links.forEach(function (L) {
+        var hit = !q || L.label.indexOf(q) !== -1;
+        L.li.style.display = hit ? "" : "none";
+        if (hit) visible++;
+      });
+      empty.style.display = visible ? "none" : "block";
+    });
+    search.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter") return;
+      var q = search.value.trim().toLowerCase();
+      if (!q) return;
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].label.indexOf(q) !== -1) {
+          links[i].el.scrollIntoView({ behavior: "smooth", block: "start" });
+          side.classList.remove("open");
+          break;
+        }
+      }
+    });
+
+    // --- burger (mobile) ---
+    var burger = document.createElement("button");
+    burger.className = "ws-burger no-print";
+    burger.type = "button";
+    burger.textContent = "☰ Lessons";
+    burger.addEventListener("click", function () {
+      side.classList.toggle("open");
+    });
+    document.body.appendChild(burger);
+
+    // --- back to top ---
+    var topBtn = document.createElement("button");
+    topBtn.className = "ws-top no-print";
+    topBtn.type = "button";
+    topBtn.textContent = "↑";
+    topBtn.setAttribute("aria-label", "Back to top");
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.body.appendChild(topBtn);
+
+    // --- active section highlighting ---
+    if (chapters.length && "IntersectionObserver" in window) {
+      var byId = {};
+      links.forEach(function (L, i) { byId[items[i].id] = L.a; });
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            links.forEach(function (L) { L.a.classList.remove("active"); });
+            var a = byId[e.target.id];
+            if (a) a.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-15% 0px -70% 0px" });
+      chapters.forEach(function (sec) { obs.observe(sec); });
+    }
+
+    // --- prev / next buttons at the end of each lesson ---
+    if (chapters.length) {
+      chapters.forEach(function (sec, i) {
+        var nav = document.createElement("div");
+        nav.className = "ws-navbtns no-print";
+        if (i > 0) {
+          var prev = document.createElement("a");
+          prev.href = "#" + items[i - 1].id;
+          prev.innerHTML = '<span class="ws-dir">← Previous lesson</span>';
+          prev.appendChild(document.createTextNode(items[i - 1].label));
+          nav.appendChild(prev);
+        } else {
+          nav.appendChild(document.createElement("span"));
+        }
+        if (i < chapters.length - 1) {
+          var next = document.createElement("a");
+          next.className = "ws-next";
+          next.href = "#" + items[i + 1].id;
+          next.innerHTML = '<span class="ws-dir">Next lesson →</span>';
+          next.appendChild(document.createTextNode(items[i + 1].label));
+          nav.appendChild(next);
+        }
+        sec.appendChild(nav);
+      });
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+<script>
+/* Sidebar toggle: one button that hides/shows the lesson sidebar.
+   Desktop (>=1180px): toggles body.ws-collapsed, which un-pins the sidebar
+   and lets the content use the full width.
+   Mobile (<1180px): toggles the sidebar's .open class, same as the burger. */
+(function () {
+  "use strict";
+  function setup() {
+    var side = document.querySelector(".ws-sidebar");
+    if (!side || document.querySelector(".ws-toggle")) return !!side;
+    var mq = window.matchMedia("(min-width:1180px)");
+    var btn = document.createElement("button");
+    btn.className = "ws-toggle no-print";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Toggle lessons sidebar");
+    function isOpen() {
+      return mq.matches
+        ? !document.body.classList.contains("ws-collapsed")
+        : side.classList.contains("open");
+    }
+    function sync() {
+      var open = isOpen();
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "\u2715 Hide sidebar" : "\u2630 Show sidebar";
+    }
+    btn.addEventListener("click", function () {
+      if (mq.matches) document.body.classList.toggle("ws-collapsed");
+      else side.classList.toggle("open");
+      sync();
+    });
+    document.body.appendChild(btn);
+    var obs = new MutationObserver(sync);
+    obs.observe(side, { attributes: true, attributeFilter: ["class"] });
+    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    sync();
+    return true;
+  }
+  function boot() {
+    if (setup()) return;
+    var mo = new MutationObserver(function () { if (setup()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

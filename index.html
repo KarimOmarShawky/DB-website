@@ -240,6 +240,7 @@
     .revision { --accent: #a7543e; --tint: #f7ece6; }
     .serializability { --accent: #9a4f7b; --tint: #f6ecf2; }
     .concurrency { --accent: #0f766e; --tint: #d7f0ec; }
+    .recovery { --accent: #b8322a; --tint: #fbe5e2; }
 
     .card-top {
       display: flex;
@@ -460,7 +461,7 @@ body.ws-on{transition:padding-left .25s ease}
       <section id="study-guides" aria-labelledby="guides-title">
         <div class="section-heading">
           <h2 id="guides-title">Choose a study guide</h2>
-          <p>Eight independent guides · open any topic to begin</p>
+          <p>Nine independent guides · open any topic to begin</p>
         </div>
 
         <nav class="guide-grid" aria-label="Study guides">
@@ -605,13 +606,30 @@ body.ws-on{transition:padding-left .25s ease}
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
           </a>
+          <a class="guide-card recovery" href="Recovery_Study_Guide.html">
+            <span class="card-top">
+              <span class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12a8 8 0 1 0 2.3-5.6"></path>
+                  <path d="M4 4v5h5"></path>
+                  <path d="M12 8v4l3 2"></path>
+                </svg>
+              </span>
+              <span class="card-index">08</span>
+            </span>
+            <h3>Database Recovery</h3>
+            <p>Master the system log, WAL, checkpointing, and deferred vs immediate update.</p>
+            <span class="card-action">Open guide
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
         </nav>
       </section>
     </main>
 
     <footer>
       <span>Data Base Management System · Study Hub</span>
-      <span>Eight topics. One place to start.</span>
+      <span>Nine topics. One place to start.</span>
     </footer>
   </div>
 <script>
